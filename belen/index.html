@@ -1,0 +1,3176 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="Monta tu propio belén virtual con un toque riojano: viñedos, bodega-cueva, iglesia de pueblo y el río Ebro. Elige personajes, fondo, día o noche y niebla, coloca cada pieza donde quieras y haz un recorrido virtual." />
+<meta property="og:title" content="Belén virtual riojano | Portal La Rioja" />
+<meta property="og:description" content="Crea tu belén, colócalo a tu gusto y recórrelo. Patrocinado por Portal La Rioja." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:," />
+<title>Belén virtual riojano | Portal La Rioja</title>
+<!-- Página portable: este archivo más la carpeta assets/ (con la música
+     navideña, assets/belen-musica.mp3), sin fuentes ni imágenes externas.
+     Funciona igual en cualquier alojamiento, enlazada o incrustada en un
+     iframe (p. ej. desde Portal La Rioja en Blogger); al subirla a otro
+     sitio hay que subir también assets/ junto a ella. -->
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --granate:#57101f; --granate-2:#3d0a16; --granate-3:#2a060f;
+    --oro:#c9a227; --oro-claro:#e8c96a; --crema:#f7efe0; --crema-2:#efe2c8;
+    --tinta:#33141c; --tinta-suave:#6d4a52; --linea:#ddc9a3;
+    --radio:16px;
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; color:var(--crema);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 520px at 85% -10%, rgba(201,162,39,.16), transparent 60%),
+      radial-gradient(900px 600px at -10% 0%, rgba(140,30,55,.35), transparent 55%),
+      linear-gradient(180deg, var(--granate-2), var(--granate-3) 70%);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{ font:inherit; cursor:pointer; min-height:40px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:3px solid var(--oro-claro); outline-offset:2px;
+  }
+
+  /* ---------- Cabecera ---------- */
+  header.top{
+    max-width:1500px; margin:0 auto; padding:18px 20px 6px;
+    display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .titulo h1{
+    font-family:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif; font-weight:700;
+    font-size:clamp(2rem,4.6vw,3.2rem); line-height:1.02; margin:0; letter-spacing:.01em;
+  }
+  .titulo h1 .riojano{ color:var(--oro-claro); font-style:italic; }
+  .titulo p{ margin:6px 0 0; color:#e9d9bd; font-size:.98rem; max-width:56ch; }
+  a.patrocinio{
+    display:inline-flex; align-items:center; gap:10px; text-decoration:none;
+    border:1px solid rgba(201,162,39,.65); border-radius:999px;
+    padding:9px 16px 9px 12px; color:var(--crema);
+    background:linear-gradient(180deg, rgba(87,16,31,.85), rgba(61,10,22,.9));
+    min-height:44px;
+  }
+  a.patrocinio:hover{ border-color:var(--oro-claro); }
+  a.patrocinio .sello{
+    width:30px; height:30px; border-radius:50%; flex:none;
+    display:grid; place-items:center;
+    background:radial-gradient(circle at 35% 30%, var(--oro-claro), var(--oro) 70%);
+    color:var(--granate-3); font-family:Georgia,"Times New Roman",serif; font-weight:700; font-size:1.15rem;
+  }
+  a.patrocinio small{ display:block; font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--oro-claro); }
+  a.patrocinio strong{ display:block; font-size:.98rem; line-height:1.15; }
+
+  /* ---------- Distribución ---------- */
+  main.layout{
+    max-width:1500px; margin:0 auto; padding:14px 20px 8px;
+    display:grid; gap:16px;
+    grid-template-columns:288px minmax(0,1fr) 288px;
+    grid-template-areas:"paleta escena controles";
+    align-items:start;
+  }
+  .paleta{ grid-area:paleta; } .escena-zona{ grid-area:escena; } .controles{ grid-area:controles; }
+  .panel{
+    background:linear-gradient(180deg, var(--crema), #f3e8d2);
+    color:var(--tinta); border-radius:var(--radio);
+    border:1px solid rgba(201,162,39,.55);
+    box-shadow:0 14px 34px rgba(0,0,0,.35);
+    padding:14px;
+  }
+  .panel h2{
+    font-family:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif; font-size:1.35rem; margin:2px 0 8px; color:var(--granate);
+  }
+  .panel h3{
+    font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--tinta-suave);
+    margin:16px 0 8px;
+  }
+  .panel h3:first-of-type{ margin-top:4px; }
+  .ayuda{ font-size:.85rem; color:var(--tinta-suave); margin:0 0 10px; line-height:1.45; }
+
+  /* Paleta de piezas */
+  .tabs{ display:flex; gap:6px; margin-bottom:10px; }
+  .tabs button{
+    flex:1; border:1px solid var(--linea); background:#fffaf0; color:var(--tinta);
+    border-radius:999px; padding:6px 4px; font-size:.86rem; font-weight:600;
+  }
+  .tabs button[aria-selected="true"]{ background:var(--granate); color:var(--crema); border-color:var(--granate); }
+  .rejilla-piezas{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
+    max-height:62vh; overflow-y:auto; padding-right:2px; scrollbar-width:thin;
+  }
+  .pieza-btn{
+    border:1px solid var(--linea); background:#fffaf0; border-radius:12px;
+    padding:6px 2px 5px; display:flex; flex-direction:column; align-items:center; gap:2px;
+    color:var(--tinta); font-size:.72rem; font-weight:600; line-height:1.15; min-height:84px;
+  }
+  .pieza-btn:hover{ border-color:var(--oro); background:#fff3da; }
+  .pieza-btn:active{ transform:scale(.97); }
+  .pieza-btn svg{ width:56px; height:56px; pointer-events:none; border-radius:9px;
+    background:linear-gradient(180deg,#33456b 0%,#7a6a72 52%,#5c6e42 54%,#485c2e 100%); }
+
+  /* Escena */
+  .barra-escena{
+    display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;
+  }
+  .barra-escena .separador{ flex:1; }
+  .btn{
+    border:1px solid rgba(201,162,39,.7); background:rgba(87,16,31,.8); color:var(--crema);
+    border-radius:999px; padding:8px 16px; font-weight:600; font-size:.92rem;
+  }
+  .btn:hover{ border-color:var(--oro-claro); background:var(--granate); }
+  .btn.principal{
+    background:linear-gradient(180deg, var(--oro-claro), var(--oro)); color:var(--granate-3);
+    border-color:var(--oro); font-size:1rem; padding:10px 20px;
+    box-shadow:0 6px 18px rgba(201,162,39,.35);
+  }
+  .btn.principal:hover{ filter:brightness(1.06); }
+  .btn.musica[aria-pressed="true"]{
+    background:linear-gradient(180deg, var(--oro-claro), var(--oro));
+    color:var(--granate-3); border-color:var(--oro); font-weight:700;
+  }
+  .musica-estado{ font-size:.88rem; color:var(--tinta-suave); margin:0 0 6px; line-height:1.45; }
+  .musica-estado strong{ color:var(--granate); }
+  .marco{
+    position:relative; border-radius:18px; overflow:hidden;
+    border:3px solid var(--oro);
+    box-shadow:0 22px 50px rgba(0,0,0,.5), inset 0 0 0 1px rgba(0,0,0,.35);
+    background:#1d2a4a;
+  }
+  svg#escena{ display:block; width:100%; height:auto; aspect-ratio:16/9; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .marco:fullscreen{ background:var(--granate-3); border:0; border-radius:0; display:flex; align-items:center; }
+  .marco:fullscreen svg#escena{ width:100%; height:100%; aspect-ratio:auto; }
+  svg#escena .pieza{ cursor:grab; }
+  svg#escena .pieza:active{ cursor:grabbing; }
+  .pista-escena{
+    margin:10px 2px 0; font-size:.88rem; color:#e9d9bd; line-height:1.5;
+  }
+  .pista-escena strong{ color:var(--oro-claro); }
+
+  /* Recorrido */
+  .recorrido-ui{
+    position:absolute; inset:auto 0 0 0; display:none;
+    padding:14px 16px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:linear-gradient(180deg, transparent, rgba(20,4,10,.88) 45%);
+    color:var(--crema);
+  }
+  body.en-recorrido .recorrido-ui{ display:block; }
+  body.en-recorrido .paleta, body.en-recorrido .controles,
+  body.en-recorrido .barra-escena, body.en-recorrido .pista-escena,
+  body.en-recorrido .titulo p{ display:none; }
+  body.en-recorrido main.layout{ grid-template-columns:minmax(0,1fr); grid-template-areas:"escena"; }
+  body.en-recorrido header.top{ padding-top:10px; }
+  body.en-recorrido .titulo h1{ font-size:1.5rem; }
+  .recorrido-ui h2{
+    font-family:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif; margin:0; font-size:clamp(1.4rem,3.4vw,2.1rem); color:var(--oro-claro);
+  }
+  .recorrido-ui p{ margin:4px 0 12px; max-width:62ch; line-height:1.5; font-size:.98rem; }
+  .recorrido-botones{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .puntos{ display:flex; gap:6px; margin-left:6px; }
+  .puntos span{ width:9px; height:9px; border-radius:50%; background:rgba(247,239,224,.35); }
+  .puntos span.activo{ background:var(--oro-claro); }
+
+  /* Controles */
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chips button{
+    border:1px solid var(--linea); background:#fffaf0; color:var(--tinta);
+    border-radius:999px; padding:7px 12px; font-size:.86rem; font-weight:600;
+  }
+  .chips button[aria-pressed="true"]{ background:var(--granate); color:var(--crema); border-color:var(--granate); }
+  .segmentado{ display:flex; border:1px solid var(--linea); border-radius:999px; overflow:hidden; background:#fffaf0; }
+  .segmentado button{ flex:1; border:0; background:transparent; color:var(--tinta); font-weight:600; font-size:.88rem; padding:8px 2px; }
+  .segmentado button[aria-pressed="true"]{ background:var(--granate); color:var(--crema); }
+  label.deslizador{ display:block; font-size:.88rem; font-weight:600; margin:4px 0 2px; }
+  label.deslizador output{ color:var(--granate); font-weight:700; }
+  input[type="range"]{ width:100%; accent-color:var(--granate); height:36px; margin:0; }
+  .interruptores{ display:grid; gap:4px; }
+  .interruptores label{
+    display:flex; align-items:center; gap:10px; font-size:.92rem; font-weight:500;
+    padding:7px 8px; border-radius:10px; cursor:pointer; min-height:40px;
+  }
+  .interruptores label:hover{ background:#fff3da; }
+  .interruptores input{ width:20px; height:20px; accent-color:var(--granate); flex:none; margin:0; }
+  .sel-nombre{ font-family:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif; font-size:1.25rem; color:var(--granate); margin:0 0 2px; }
+  .botonera{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .botonera button{
+    border:1px solid var(--linea); background:#fffaf0; color:var(--tinta);
+    border-radius:10px; padding:7px 11px; font-size:.86rem; font-weight:600;
+  }
+  .botonera button:hover:not(:disabled){ border-color:var(--oro); background:#fff3da; }
+  .botonera button:disabled{ opacity:.45; cursor:not-allowed; }
+  .botonera button.peligro{ color:#8c1d2f; }
+  .botonera button.peligro.confirmando{ background:#8c1d2f; color:#fff; border-color:#8c1d2f; }
+  .acciones{ display:grid; gap:8px; margin-top:6px; }
+  .acciones button{
+    border:1px solid var(--granate); background:var(--granate); color:var(--crema);
+    border-radius:12px; padding:10px 14px; font-weight:600; font-size:.95rem; text-align:left;
+  }
+  .acciones button:hover{ background:#6d1628; }
+  .acciones button.secundario{ background:#fffaf0; color:var(--tinta); border-color:var(--linea); }
+  .acciones button.secundario:hover{ border-color:var(--oro); background:#fff3da; }
+  .acciones small{ display:block; font-weight:400; font-size:.78rem; opacity:.85; margin-top:1px; }
+  .foto-lista{
+    border:1px solid var(--oro); border-radius:12px; background:#fffaf0;
+    padding:10px; display:grid; gap:8px;
+  }
+  .foto-lista[hidden]{ display:none; }
+  .foto-lista img{
+    display:block; width:100%; height:auto; border-radius:8px;
+    border:1px solid var(--linea); background:#1d2a4a;
+  }
+  .foto-lista a{
+    display:block; text-align:center; text-decoration:none; font-weight:700;
+    color:var(--crema); background:var(--granate); border:1px solid var(--granate);
+    border-radius:10px; padding:10px 12px; min-height:44px;
+  }
+  .foto-lista a:hover{ background:#6d1628; }
+  .foto-lista small{ color:var(--tinta-suave); font-size:.8rem; line-height:1.45; }
+
+  footer.pie{
+    max-width:1500px; margin:0 auto; padding:16px 20px 26px;
+    display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    color:#d9c49c; font-size:.88rem;
+  }
+  footer.pie a{ color:var(--oro-claro); }
+
+  /* Aviso flotante y diálogo */
+  .aviso{
+    position:fixed; left:50%; bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%, 16px); opacity:0; pointer-events:none;
+    background:var(--crema); color:var(--tinta); border:1px solid var(--oro);
+    border-radius:999px; padding:10px 18px; font-weight:600; font-size:.92rem;
+    box-shadow:0 12px 30px rgba(0,0,0,.4); transition:opacity .25s, transform .25s; z-index:60;
+    max-width:min(92vw, 520px); text-align:center;
+  }
+  .aviso.visible{ opacity:1; transform:translate(-50%,0); }
+  dialog.codigo{
+    border:1px solid var(--oro); border-radius:16px; background:var(--crema); color:var(--tinta);
+    padding:20px; width:min(92vw, 480px); box-shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  dialog.codigo::backdrop{ background:rgba(20,4,10,.65); }
+  dialog.codigo h2{ font-family:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif; color:var(--granate); margin:0 0 6px; font-size:1.5rem; }
+  dialog.codigo p{ font-size:.9rem; color:var(--tinta-suave); line-height:1.5; margin:0 0 10px; }
+  dialog.codigo textarea{
+    width:100%; min-height:96px; border:1px solid var(--linea); border-radius:10px;
+    padding:10px; font-family:ui-monospace,Menlo,monospace; font-size:.78rem; background:#fffaf0; color:var(--tinta);
+  }
+
+  /* Animaciones de ambiente */
+  @keyframes deriva { from{ transform:translateX(-46px); } to{ transform:translateX(46px); } }
+  .niebla-banco{ animation:deriva 26s ease-in-out infinite alternate; }
+  .niebla-banco.lento{ animation-duration:40s; }
+  @keyframes caer { from{ transform:translateY(-30px); } to{ transform:translateY(720px); } }
+  .copo{ animation:caer linear infinite; }
+  @keyframes titila { 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
+  .estrella-cielo{ animation:titila 3.4s ease-in-out infinite; }
+  @keyframes resplandor { 0%,100%{ opacity:.75; } 50%{ opacity:1; } }
+  .estrella-belen{ animation:resplandor 4s ease-in-out infinite; transform-origin:952px 108px; }
+  @keyframes llama { 0%,100%{ transform:scaleY(1); } 50%{ transform:scaleY(1.18); } }
+  .llama{ animation:llama .9s ease-in-out infinite; transform-origin:center bottom; transform-box:fill-box; }
+  @keyframes derivaNube { from{ transform:translateX(-16px); } to{ transform:translateX(20px); } }
+  .nube{ animation:derivaNube 80s ease-in-out infinite alternate; }
+  @keyframes subeChispa { 0%{ transform:translateY(0); opacity:1; } 100%{ transform:translateY(-26px); opacity:0; } }
+  .chispa{ animation:subeChispa 1.9s ease-out infinite; }
+  @keyframes meceHumo { 0%,100%{ transform:translateX(0); opacity:.85; } 50%{ transform:translateX(3.4px); opacity:.6; } }
+  .humo{ animation:meceHumo 4.6s ease-in-out infinite; }
+  @keyframes brillaAgua { 0%,100%{ opacity:.35; } 50%{ opacity:.95; } }
+  .brillo-agua{ animation:brillaAgua 3.8s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce){
+    .niebla-banco,.copo,.estrella-cielo,.estrella-belen,.llama,.nube,.chispa,.humo,.brillo-agua{ animation:none; }
+  }
+
+  /* ---------- Móvil y pantallas medianas ---------- */
+  @media (max-width:1120px){
+    main.layout{ grid-template-columns:minmax(0,1fr) 288px; grid-template-areas:"escena controles" "paleta controles"; }
+    .rejilla-piezas{ max-height:none; grid-template-columns:repeat(auto-fill,minmax(78px,1fr)); }
+  }
+  @media (max-width:760px){
+    header.top{ padding:14px 14px 2px; }
+    main.layout{ grid-template-columns:minmax(0,1fr); grid-template-areas:"escena" "paleta" "controles"; padding:12px 12px 4px; }
+    .rejilla-piezas{ grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); }
+    .barra-escena .btn{ padding:8px 12px; font-size:.88rem; }
+    .btn.principal{ flex:1; }
+    footer.pie{ padding:14px 14px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="titulo">
+    <h1>Belén virtual <span class="riojano">riojano</span></h1>
+    <p>Figuras con todo detalle: elige los personajes y el paisaje, coloca cada pieza donde quieras —con su viñedo, su bodega-cueva y su iglesia de pueblo— y luego date un recorrido por tu belén.</p>
+  </div>
+  <a class="patrocinio" href="https://portallarioja.blogspot.com/" target="_blank" rel="noopener">
+    <span class="sello" aria-hidden="true">R</span>
+    <span><small>Patrocinado por</small><strong>Portal La Rioja</strong></span>
+  </a>
+</header>
+
+<main class="layout">
+
+  <!-- Paleta de piezas -->
+  <aside class="panel paleta" aria-label="Piezas del belén">
+    <h2>Piezas</h2>
+    <p class="ayuda">Toca una pieza para añadirla a la escena. Después arrástrala con el ratón o el dedo hasta su sitio.</p>
+    <div class="tabs" role="tablist" aria-label="Categorías de piezas">
+      <button type="button" role="tab" data-cat="personajes" aria-selected="true">Personajes</button>
+      <button type="button" role="tab" data-cat="paisaje" aria-selected="false">Paisaje</button>
+      <button type="button" role="tab" data-cat="riojano" aria-selected="false">Riojano</button>
+    </div>
+    <div class="rejilla-piezas" id="rejillaPiezas"></div>
+  </aside>
+
+  <!-- Escena -->
+  <section class="escena-zona" aria-label="Tu belén">
+    <div class="barra-escena">
+      <button type="button" class="btn" id="btnPresetRiojano">🍇 Belén riojano</button>
+      <button type="button" class="btn" id="btnPresetClasico">Belén clásico</button>
+      <span class="separador"></span>
+      <button type="button" class="btn musica" id="btnMusica" aria-pressed="false">🎵 Activar música navideña</button>
+      <button type="button" class="btn principal" id="btnRecorrido">▶ Recorrido virtual</button>
+    </div>
+    <div class="marco" id="marco">
+      <svg id="escena" viewBox="0 0 1200 675" role="img" aria-label="Escena de tu belén. Arrastra las piezas para colocarlas."></svg>
+      <div class="recorrido-ui" id="recorridoUI">
+        <h2 id="recTitulo"></h2>
+        <p id="recTexto"></p>
+        <div class="recorrido-botones">
+          <button type="button" class="btn" id="recAnterior">← Anterior</button>
+          <button type="button" class="btn" id="recPausa">⏸ Pausa</button>
+          <button type="button" class="btn" id="recSiguiente">Siguiente →</button>
+          <button type="button" class="btn musica" id="recMusica" aria-pressed="false">🎵 Activar música navideña</button>
+          <button type="button" class="btn principal" id="recSalir">Salir del recorrido</button>
+          <span class="puntos" id="recPuntos" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+    <p class="pista-escena"><strong>Cómo se monta:</strong> añade piezas desde el panel, arrástralas para colocarlas y tócalas para girarlas, cambiar su tamaño o retirarlas. Cambia el fondo, la hora del día y la niebla a tu gusto, y cuando esté listo, entra en el <strong>recorrido virtual</strong>.</p>
+  </section>
+
+  <!-- Controles -->
+  <aside class="panel controles" aria-label="Ambiente y ajustes">
+    <h2>Ambiente</h2>
+
+    <h3>Fondo</h3>
+    <div class="chips" id="chipsFondo">
+      <button type="button" data-fondo="valle" aria-pressed="true">Valle del Ebro</button>
+      <button type="button" data-fondo="sierra" aria-pressed="false">Sierra de Cameros</button>
+      <button type="button" data-fondo="pueblo" aria-pressed="false">Pueblo riojano</button>
+      <button type="button" data-fondo="judea" aria-pressed="false">Judea clásica</button>
+    </div>
+
+    <h3>Momento del día</h3>
+    <div class="segmentado" id="segHora" role="group" aria-label="Momento del día">
+      <button type="button" data-hora="dia" aria-pressed="false">☀ Día</button>
+      <button type="button" data-hora="atardecer" aria-pressed="true">🌇 Atardecer</button>
+      <button type="button" data-hora="noche" aria-pressed="false">🌙 Noche</button>
+    </div>
+
+    <h3>Efectos</h3>
+    <label class="deslizador" for="niebla">Niebla del Ebro · <output id="nieblaValor">25%</output></label>
+    <input type="range" id="niebla" min="0" max="100" step="1" value="25" />
+    <div class="interruptores">
+      <label><input type="checkbox" id="optEstrella" checked /> Estrella de Belén</label>
+      <label><input type="checkbox" id="optNieve" /> Nieve</label>
+      <label><input type="checkbox" id="optLuces" /> Guirnalda de luces</label>
+    </div>
+
+    <h3>Música navideña</h3>
+    <p class="musica-estado" id="musicaEstado"><strong>Apagada.</strong> Actívala con el botón de la escena para escuchar la música navideña del belén, en bucle con un fundido suave al repetirse. Sigue durante el recorrido.</p>
+    <label class="deslizador" for="volumenMusica">Volumen de la música · <output id="volumenValor">55%</output></label>
+    <input type="range" id="volumenMusica" min="0" max="100" step="1" value="55" />
+
+    <h3>Pieza seleccionada</h3>
+    <p class="sel-nombre" id="selNombre">Ninguna</p>
+    <p class="ayuda" id="selAyuda">Toca una pieza de la escena para ajustarla aquí.</p>
+    <label class="deslizador" for="tamano">Tamaño</label>
+    <input type="range" id="tamano" min="45" max="190" step="1" value="100" disabled />
+    <div class="botonera">
+      <button type="button" id="btnGirarIzq" disabled>⟲ Girar</button>
+      <button type="button" id="btnGirarDer" disabled>Girar ⟳</button>
+      <button type="button" id="btnVoltear" disabled>⇋ Voltear</button>
+      <button type="button" id="btnDuplicar" disabled>Duplicar</button>
+      <button type="button" id="btnBorrar" class="peligro" disabled>Retirar</button>
+    </div>
+
+    <h3>Tu belén</h3>
+    <div class="acciones">
+      <button type="button" id="btnFoto">📷 Descargar foto<small>Guarda una imagen de tu belén para compartirla donde quieras.</small></button>
+      <div class="foto-lista" id="fotoLista" hidden>
+        <img id="fotoPrevia" alt="Foto de tu belén, ya generada" />
+        <a id="enlaceFoto" href="#" target="_blank" rel="noopener">Abrir la foto en una pestaña nueva</a>
+        <small>Si la descarga no empieza sola, abre la foto desde ese enlace y guárdala allí, o haz clic derecho —en el móvil, mantén pulsada— sobre la imagen de arriba.</small>
+      </div>
+      <button type="button" id="btnCopiarCodigo" class="secundario">Copiar código de mi belén<small>Pégalo aquí otro día —o pásaselo a quien quieras— para recuperar esta misma composición.</small></button>
+      <button type="button" id="btnPegarCodigo" class="secundario">Pegar un código…</button>
+      <button type="button" id="btnVaciar" class="secundario">Vaciar la escena</button>
+    </div>
+  </aside>
+</main>
+
+<footer class="pie">
+  <span>Belén virtual riojano · Hecho para montar, mover y recorrer.</span>
+  <span>Patrocinado por <a href="https://portallarioja.blogspot.com/" target="_blank" rel="noopener">Portal La Rioja</a></span>
+</footer>
+
+<!-- Música navideña: la fuente va declarada en el HTML con
+     preload="none", así el MP3 no se descarga hasta que el visitante
+     la activa. Dos pistas que se relevan con fundido cruzado al final
+     de cada vuelta; la segunda no se carga hasta que la primera suena. -->
+<audio id="musicaAudioA" preload="none" aria-hidden="true" tabindex="-1"><source src="assets/belen-musica.mp3" type="audio/mpeg" /></audio>
+<audio id="musicaAudioB" preload="none" aria-hidden="true" tabindex="-1"><source src="assets/belen-musica.mp3" type="audio/mpeg" /></audio>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<dialog class="codigo" id="dialogoCodigo">
+  <h2>Recuperar un belén</h2>
+  <p>Pega aquí el código de un belén guardado y se montará tal cual estaba: piezas, fondo, hora y efectos.</p>
+  <textarea id="textoCodigo" placeholder="Pega aquí el código…" aria-label="Código del belén"></textarea>
+  <div class="botonera">
+    <button type="button" id="btnAplicarCodigo">Montar este belén</button>
+    <button type="button" id="btnCerrarCodigo">Cancelar</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+/* ============================================================
+   Belén virtual riojano — Portal La Rioja
+   Escena SVG: piezas vectoriales arrastrables, fondos,
+   día/atardecer/noche, niebla, nieve y recorrido virtual.
+   ============================================================ */
+var ANCHO = 1200, ALTO = 675;
+var svg = document.getElementById("escena");
+
+var estado = {
+  fondo: "valle",
+  hora: "atardecer",
+  niebla: 25,
+  estrella: true,
+  nieve: false,
+  luces: false,
+  piezas: [],        // {id, tipo, x, y, escala, giro, volteo}
+  seleccionada: null
+};
+var siguienteId = 1;
+
+/* ---------- Utilidades de dibujo ----------
+   Figuras estilo belén artesanal: volumen con luz y sombra,
+   texturas de piedra, madera, paja y teja, y detalle fino. */
+function sombra(rx, op){
+  return '<ellipse cx="0" cy="3" rx="'+rx+'" ry="'+(rx*0.17)+'" fill="url(#sombraGrad)" opacity="'+(op||0.85)+'"/>';
+}
+function oscurecer(hex, f){
+  var n = parseInt(hex.slice(1),16);
+  var r = Math.max(0,Math.min(255,Math.round(((n>>16)&255)*f)));
+  var g = Math.max(0,Math.min(255,Math.round(((n>>8)&255)*f)));
+  var b = Math.max(0,Math.min(255,Math.round((n&255)*f)));
+  return "rgb("+r+","+g+","+b+")";
+}
+function aclarar(hex, f){ // f entre 0 y 1: mezcla hacia blanco
+  var n = parseInt(hex.slice(1),16);
+  var r = Math.round(((n>>16)&255) + (255-((n>>16)&255))*f);
+  var g = Math.round(((n>>8)&255) + (255-((n>>8)&255))*f);
+  var b = Math.round((n&255) + (255-(n&255))*f);
+  return "rgb("+r+","+g+","+b+")";
+}
+/* Volumen: misma silueta con luz lateral y sombra opuesta */
+function volumen(d){
+  return '<path d="'+d+'" fill="url(#luzLat)"/><path d="'+d+'" fill="url(#sombraLat)"/>';
+}
+function textura(d, patron, op){
+  return '<path d="'+d+'" fill="url(#'+patron+')" opacity="'+(op||0.5)+'"/>';
+}
+function colorVentana(){ return estado.hora === "dia" ? "#a8c8d8" : "#ffd97a"; }
+function resplandor(x,y,r,op){
+  if(estado.hora === "dia") return "";
+  return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#resplandorGrad)" opacity="'+(op||0.8)+'"/>';
+}
+/* Ventana con marco, cristales y luz cálida */
+function ventana(x,y,w,h){
+  var s = resplandor(x+w/2, y+h/2, w*1.15, 0.55);
+  s += '<rect x="'+(x-2.4)+'" y="'+(y-2.4)+'" width="'+(w+4.8)+'" height="'+(h+4.8)+'" rx="3" fill="#5a3d24"/>';
+  s += '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1.6" fill="'+colorVentana()+'"/>';
+  if(estado.hora !== "dia")
+    s += '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1.6" fill="url(#luzVentana)"/>';
+  else
+    s += '<path d="M'+x+' '+(y+h)+' L'+(x+w*0.55)+' '+y+' L'+(x+w*0.8)+' '+y+' L'+(x+w*0.25)+' '+(y+h)+'Z" fill="rgba(255,255,255,.45)"/>';
+  s += '<path d="M'+(x+w/2)+' '+y+' L'+(x+w/2)+' '+(y+h)+' M'+x+' '+(y+h/2)+' L'+(x+w)+' '+(y+h/2)+'" stroke="#5a3d24" stroke-width="2.2"/>';
+  s += '<rect x="'+(x-3.4)+'" y="'+(y+h+1.6)+'" width="'+(w+6.8)+'" height="3.6" rx="1.6" fill="#6e4a2f"/>';
+  return s;
+}
+/* Racimo de uvas con brillo */
+function racimo(x,y,esc,color){
+  var s = '<g transform="translate('+x+','+y+') scale('+(esc||1)+')">';
+  s += '<path d="M0 -6 Q1 -12 6 -14" stroke="#5a3d24" stroke-width="2.2" fill="none"/>';
+  var filas = [[-6,0],[0,-2],[6,0],[-4,6],[3,5],[-1,11],[1,17]];
+  for(var i=0;i<filas.length;i++){
+    s += '<circle cx="'+filas[i][0]+'" cy="'+filas[i][1]+'" r="4.6" fill="'+(i%2?aclarar(color,0.18):color)+'"/>';
+    s += '<circle cx="'+(filas[i][0]-1.6)+'" cy="'+(filas[i][1]-1.8)+'" r="1.4" fill="rgba(255,255,255,.65)"/>';
+  }
+  return s+'</g>';
+}
+/* Hoja de vid lobulada */
+function hojaVid(x,y,esc,giro,color){
+  return '<g transform="translate('+x+','+y+') rotate('+giro+') scale('+esc+')">'+
+    '<path d="M0 0 L-3 -8 L-10 -6 L-8 -14 L-14 -16 L-7 -21 L-8 -29 L-2 -23 L2 -31 L5 -22 L12 -27 L10 -18 L17 -17 L10 -11 L14 -4 L6 -6 L4 1Z" fill="'+color+'"/>'+
+    '<path d="M0 0 L2 -24 M0 -4 L-9 -13 M1 -6 L10 -14" stroke="'+oscurecer(color,0.62)+'" stroke-width="1.3" fill="none" opacity=".7"/></g>';
+}
+/* Hebras de paja sueltas sobre el suelo */
+function pajaSuelo(x,y,ancho,n){
+  var s = "", i, px, largo, incl;
+  for(i=0;i<n;i++){
+    px = x + ((i*47)%Math.max(10,ancho)) - ancho/2;
+    largo = 12 + (i*29)%20; incl = ((i*37)%13)-6;
+    s += '<path d="M'+px.toFixed(0)+' '+(y+((i*17)%9)-4)+' l'+largo+' '+incl+'" stroke="'+(i%3?"#d9b968":"#b8933f")+'" stroke-width="2" stroke-linecap="round" opacity=".85"/>';
+  }
+  return s;
+}
+/* Hierba y matas */
+function mata(x,y,esc,color){
+  var s = '<g transform="translate('+x+','+y+') scale('+esc+')" stroke="'+color+'" stroke-width="2.4" fill="none" stroke-linecap="round">';
+  var i; for(i=0;i<7;i++){ var dx=-12+i*4;
+    s += '<path d="M'+dx+' 0 Q'+(dx+((i%3)-1)*5)+' -12 '+(dx+((i%4)-1.5)*7)+' '+(-16-(i*7)%10)+'"/>';
+  }
+  return s+'</g>';
+}
+
+/* ---------- Rostro y figura humana ---------- */
+function rostro(o){
+  // Centro de la cara en (0,-76)
+  var s = "";
+  s += '<rect x="-4.6" y="-68" width="9.2" height="9" rx="3.4" fill="'+oscurecer(o.piel,0.86)+'"/>';
+  s += '<ellipse cx="-10.6" cy="-75" rx="2.8" ry="4" fill="'+o.piel+'"/><ellipse cx="10.6" cy="-75" rx="2.8" ry="4" fill="'+o.piel+'"/>';
+  s += '<ellipse cx="0" cy="-76" rx="10.8" ry="12.4" fill="'+o.piel+'"/>';
+  s += '<ellipse cx="0" cy="-76" rx="10.8" ry="12.4" fill="url(#volumen)"/>';
+  // mejillas
+  s += '<ellipse cx="-6.4" cy="-70.6" rx="3.2" ry="2.2" fill="#e88a6a" opacity=".38"/>';
+  s += '<ellipse cx="6.4" cy="-70.6" rx="3.2" ry="2.2" fill="#e88a6a" opacity=".38"/>';
+  // cejas y ojos
+  var ceja = o.pelo ? oscurecer(o.pelo,0.8) : "#4a3220";
+  s += '<path d="M-7.4 -80.6 Q-4.6 -82.4 -1.8 -80.8 M1.8 -80.8 Q4.6 -82.4 7.4 -80.6" stroke="'+ceja+'" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+  if(o.ojosCerrados){
+    s += '<path d="M-7 -77.4 Q-4.6 -75.8 -2 -77.4 M2 -77.4 Q4.6 -75.8 7 -77.4" stroke="#3a2415" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M-6.4 -76.4 l-1.4 1.6 M6.4 -76.4 l1.4 1.6" stroke="#3a2415" stroke-width="1.2" stroke-linecap="round"/>';
+  } else {
+    s += '<ellipse cx="-4.6" cy="-77.6" rx="2.5" ry="1.9" fill="#fffaf2"/><ellipse cx="4.6" cy="-77.6" rx="2.5" ry="1.9" fill="#fffaf2"/>';
+    s += '<circle cx="-4.6" cy="-77.5" r="1.45" fill="#4a2c17"/><circle cx="4.6" cy="-77.5" r="1.45" fill="#4a2c17"/>';
+    s += '<circle cx="-4.1" cy="-78.1" r="0.5" fill="#fff"/><circle cx="5.1" cy="-78.1" r="0.5" fill="#fff"/>';
+    s += '<path d="M-7.1 -78.4 Q-4.6 -80 -2.1 -78.4 M2.1 -78.4 Q4.6 -80 7.1 -78.4" stroke="#3a2415" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
+  }
+  // nariz y boca
+  s += '<path d="M0.6 -76.4 Q1.8 -72.8 0.2 -71.6 Q-1 -71 -1.8 -71.8" stroke="'+oscurecer(o.piel,0.66)+'" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+  if(!o.barba)
+    s += '<path d="M-3 -67.6 Q0 -65.9 3 -67.6 Q0 -66.9 -3 -67.6Z" fill="#b85a4e"/><path d="M-3 -67.6 Q0 -66.4 3 -67.6" stroke="#96453c" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
+  // barba con hebras
+  if(o.barba){
+    var bd = 'M-10 -74 Q-10.6 -58 0 -54.6 Q10.6 -58 10 -74 Q7.4 -66.4 3.4 -65.4 Q0 -68.6 -3.4 -65.4 Q-7.4 -66.4 -10 -74Z';
+    s += '<path d="'+bd+'" fill="'+o.barba+'"/>';
+    s += '<path d="'+bd+'" fill="url(#sombraLat)"/>';
+    var i; for(i=0;i<9;i++){ var bx=-8+i*2;
+      s += '<path d="M'+bx+' -66 Q'+(bx+((i%3)-1)*1.6)+' -60 '+(bx*0.55).toFixed(1)+' -56" stroke="'+oscurecer(o.barba,0.7)+'" stroke-width="1.2" fill="none" opacity=".75"/>';
+    }
+    s += '<path d="M-4.6 -68.8 Q0 -66.2 4.6 -68.8 Q2.4 -65.6 0 -65.8 Q-2.4 -65.6 -4.6 -68.8Z" fill="'+oscurecer(o.barba,0.88)+'"/>';
+    s += '<path d="M-2.2 -66.4 Q0 -65.4 2.2 -66.4" stroke="#8a463c" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+  }
+  // pelo
+  if(o.pelo && !o.tocado){
+    var pd = 'M-11 -76 Q-12 -90 0 -90.6 Q12 -90 11 -76 Q10 -83 5 -85.4 Q0 -82.6 -5.4 -85.6 Q-10 -83.4 -11 -76Z';
+    s += '<path d="'+pd+'" fill="'+o.pelo+'"/>';
+    var j; for(j=0;j<7;j++){ var hx=-9+j*3;
+      s += '<path d="M'+hx+' -89 Q'+(hx+1.4)+' -84 '+(hx+0.6)+' -80" stroke="'+oscurecer(o.pelo,0.66)+'" stroke-width="1.2" fill="none" opacity=".8"/>';
+    }
+    if(o.peloLargo){
+      s += '<path d="M-11 -80 Q-14 -62 -11 -50 L-6.4 -52 Q-8.6 -66 -7.6 -78Z" fill="'+o.pelo+'"/>';
+      s += '<path d="M11 -80 Q14 -62 11 -50 L6.4 -52 Q8.6 -66 7.6 -78Z" fill="'+o.pelo+'"/>';
+    }
+  }
+  if(o.rizos){ // pelo rizado del ángel / Niño
+    var k; for(k=0;k<9;k++){ var a=Math.PI*(0.08+k*0.105);
+      var cx=(Math.cos(a)*10.4).toFixed(1), cy=(-79-Math.sin(a)*9.6).toFixed(1);
+      s += '<circle cx="'+cx+'" cy="'+cy+'" r="4.1" fill="'+o.pelo+'"/><path d="M'+(cx-2)+' '+cy+' a2.2 2.2 0 1 1 2.2 2.2" stroke="'+oscurecer(o.pelo,0.68)+'" stroke-width="1.1" fill="none"/>';
+    }
+  }
+  // tocados
+  if(o.tocado === "velo"){
+    var vd = 'M-13.4 -72 Q-15 -92 0 -92.6 Q15 -92 13.4 -72 L17 -44 Q10 -52 4 -50 L7 -70 Q6 -85 0 -85.4 Q-6 -85 -7 -70 L-4 -50 Q-10 -52 -17 -44Z';
+    s += '<path d="'+vd+'" fill="'+(o.colorTocado||"#f0e6d2")+'"/>';
+    s += '<path d="'+vd+'" fill="url(#sombraLat)"/>';
+    s += '<path d="M-12 -80 Q-13 -60 -15 -47 M12 -80 Q13 -60 15 -47 M-6 -90 Q0 -92.4 6 -90" stroke="'+oscurecer(o.colorTocado||"#f0e6d2",0.78)+'" stroke-width="1.5" fill="none" opacity=".8"/>';
+    s += '<path d="M-8.6 -86.4 Q0 -90.4 8.6 -86.4" stroke="#c9a227" stroke-width="1.8" fill="none"/>';
+  }
+  if(o.tocado === "panuelo"){
+    var pd2 = 'M-12 -76 Q-12.6 -91 0 -91.4 Q12.6 -91 12 -76 Q6 -83.4 0 -83 Q-6 -83.4 -12 -76Z';
+    s += '<path d="'+pd2+'" fill="'+(o.colorTocado||"#c96f4a")+'"/>';
+    s += '<path d="M-11 -82 Q0 -87 11 -82" stroke="rgba(255,255,255,.55)" stroke-width="1.6" fill="none"/>';
+    s += '<circle cx="10.4" cy="-84" r="3.2" fill="'+oscurecer(o.colorTocado||"#c96f4a",0.85)+'"/>';
+    s += '<path d="M11 -82 Q14 -72 12.4 -63 L8 -65 Q9.4 -74 8.6 -80Z" fill="'+(o.colorTocado||"#c96f4a")+'"/>';
+  }
+  if(o.tocado === "turbante"){
+    var tc = o.colorTocado || "#f2ead8";
+    s += '<path d="M-12.4 -78 Q-13 -92 0 -93 Q13 -92 12.4 -78 Q12 -72 6 -71 L-6 -71 Q-12 -72 -12.4 -78Z" fill="'+tc+'"/>';
+    s += '<path d="M-12.4 -78 Q-13 -92 0 -93 Q13 -92 12.4 -78 Q12 -72 6 -71 L-6 -71 Q-12 -72 -12.4 -78Z" fill="url(#sombraLat)"/>';
+    s += '<path d="M-12 -84 Q0 -89 12 -84 M-11 -77 Q0 -81.4 11 -77 M-7 -91 Q-3 -84 -5 -72 M7 -91 Q3 -84 5 -72" stroke="'+oscurecer(tc,0.76)+'" stroke-width="1.7" fill="none"/>';
+    s += '<path d="M0 -93 Q2 -99 7 -100" stroke="#e8c96a" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    s += '<circle cx="0" cy="-80" r="3.6" fill="#8c2f3e"/><circle cx="-1.2" cy="-81.4" r="1.2" fill="#e88a9a"/>';
+    s += '<circle cx="0" cy="-80" r="3.6" fill="none" stroke="#c9a227" stroke-width="1.4"/>';
+  }
+  if(o.tocado === "corona"){
+    s += '<path d="M-11.6 -82 L-12.4 -95 L-6.4 -87.6 L-2.4 -98 L1.8 -88.6 L6 -97.4 L9.6 -88 L12.4 -94 L11.6 -82 Q0 -86.4 -11.6 -82Z" fill="url(#oroGrad)" stroke="#a97f14" stroke-width="1.2"/>';
+    s += '<rect x="-11.8" y="-84.6" width="23.6" height="4.6" rx="2" fill="#c9a227" stroke="#a97f14" stroke-width="1"/>';
+    var gemas = ["#8c2f3e","#2e6e5e","#2e4a7a","#8c2f3e"];
+    var gi; for(gi=0;gi<4;gi++) s += '<circle cx="'+(-8.4+gi*5.6)+'" cy="-82.3" r="1.9" fill="'+gemas[gi]+'"/>';
+  }
+  if(o.tocado === "gorro"){
+    var gc = o.colorTocado || "#7a4a2b";
+    s += '<path d="M-12 -79 Q-11 -91 0 -91.4 Q11 -91 12 -79 L12.6 -77.4 Q0 -81.2 -12.6 -77.4Z" fill="'+gc+'"/>';
+    s += '<path d="M-12 -79 Q-11 -91 0 -91.4 Q11 -91 12 -79" fill="url(#sombraLat)"/>';
+    s += '<path d="M-12.4 -79.2 Q0 -83 12.4 -79.2" stroke="'+oscurecer(gc,0.7)+'" stroke-width="2.6" fill="none"/>';
+  }
+  if(o.tocado === "sombrero"){
+    s += '<ellipse cx="0" cy="-83" rx="19" ry="4.6" fill="#d9b968"/>';
+    s += '<ellipse cx="0" cy="-83.6" rx="19" ry="4.6" fill="url(#patronPaja)" opacity=".65"/>';
+    s += '<path d="M-10.4 -83 Q-9 -94 0 -94.4 Q9 -94 10.4 -83 Q0 -79.6 -10.4 -83Z" fill="#c8a24e"/>';
+    s += '<path d="M-10.2 -85.4 Q0 -82 10.2 -85.4" stroke="#8c2f3e" stroke-width="3" fill="none"/>';
+  }
+  return s;
+}
+function mano(x,y,piel,giro){
+  var s = '<g transform="translate('+x+','+y+') rotate('+(giro||0)+')">';
+  s += '<ellipse cx="0" cy="0" rx="4.4" ry="5.2" fill="'+piel+'"/>';
+  s += '<path d="M-2.8 3.4 L-2.8 6 M-0.9 4 L-0.9 6.8 M1.1 4 L1.1 6.8 M3 3.2 L3.4 5.6" stroke="'+oscurecer(piel,0.72)+'" stroke-width="1.3" stroke-linecap="round"/>';
+  return s+'</g>';
+}
+function brazo(x1,y1,x2,y2,x3,y3,color,piel,anchoManga){
+  // Manga en dos tramos con sombra, puño y mano al final
+  var a = anchoManga || 10;
+  var s = '<path d="M'+x1+' '+y1+' Q'+x2+' '+y2+' '+x3+' '+y3+'" stroke="'+oscurecer(color,0.72)+'" stroke-width="'+(a+2.4)+'" fill="none" stroke-linecap="round"/>';
+  s += '<path d="M'+x1+' '+y1+' Q'+x2+' '+y2+' '+x3+' '+y3+'" stroke="'+color+'" stroke-width="'+a+'" fill="none" stroke-linecap="round"/>';
+  s += '<path d="M'+(x1-2)+' '+y1+' Q'+(x2-2.4)+' '+y2+' '+(x3-1.6)+' '+y3+'" stroke="'+aclarar(color,0.32)+'" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".8"/>';
+  s += mano(x3,y3+3,piel,0);
+  return s;
+}
+function persona(o){
+  var s = sombra(27);
+  var tunica = o.tunica, manto = o.manto;
+  // pies con sandalias
+  if(!o.sinPies){
+    s += '<ellipse cx="-8" cy="-1.6" rx="7" ry="3" fill="'+o.piel+'"/><ellipse cx="9" cy="-1.6" rx="7" ry="3" fill="'+o.piel+'"/>';
+    s += '<path d="M-15 -0.6 Q-8 1.6 -1 -0.6 M2 -0.6 Q9 1.6 16 -0.6" stroke="#6e4a2f" stroke-width="2.6" fill="none"/>';
+    s += '<path d="M-11 -3.4 L-6 -0.8 M-5 -3.4 L-10 -0.8 M6 -3.4 L11 -0.8 M12 -3.4 L7 -0.8" stroke="#6e4a2f" stroke-width="1.5"/>';
+  }
+  // túnica con pliegues
+  var td = 'M-13.5 -63 Q0 -69 13.5 -63 L17.5 -34 Q19.5 -14 18.6 -2.4 Q0 1.6 -18.6 -2.4 Q-19.5 -14 -17.5 -34Z';
+  s += '<path d="'+td+'" fill="'+tunica+'"/>';
+  if(o.patronTunica) s += textura(td, o.patronTunica, 0.4);
+  s += volumen(td);
+  var i; for(i=0;i<6;i++){ var fx=-13+i*5.2;
+    s += '<path d="M'+fx+' -40 Q'+(fx+((i%2)?2.4:-2.4))+' -22 '+(fx*1.14).toFixed(1)+' -5" stroke="'+oscurecer(tunica,0.68)+'" stroke-width="1.7" fill="none" opacity=".75"/>';
+    s += '<path d="M'+(fx+2)+' -40 Q'+(fx+3.4)+' -22 '+(fx*1.14+2).toFixed(1)+' -5" stroke="'+aclarar(tunica,0.3)+'" stroke-width="1.3" fill="none" opacity=".65"/>';
+  }
+  // cenefa del bajo con bordado
+  var ribete = o.ribete || "#c9a227";
+  s += '<path d="M-18.4 -9.6 Q0 -5.8 18.4 -9.6 L18.6 -3.4 Q0 0.4 -18.6 -3.4Z" fill="'+oscurecer(tunica,0.8)+'"/>';
+  for(i=0;i<7;i++){ var dx=-14.4+i*4.8;
+    s += '<path d="M'+dx+' -8.6 l2.3 2.6 l-2.3 2.6 l-2.3 -2.6Z" fill="'+ribete+'" opacity=".92"/>';
+  }
+  // cinturón de cuerda / cuero
+  var cint = o.cinturon || "#7a5636";
+  s += '<path d="M-15.6 -42.6 Q0 -39.4 15.6 -42.6 L15.9 -37.4 Q0 -34.4 -15.9 -37.4Z" fill="'+cint+'"/>';
+  s += '<path d="M-15.6 -41 Q0 -37.9 15.6 -41" stroke="'+oscurecer(cint,0.66)+'" stroke-width="1.4" fill="none"/>';
+  s += '<circle cx="3.4" cy="-38.6" r="2.5" fill="'+oscurecer(cint,0.82)+'"/>';
+  s += '<path d="M4.6 -36.6 Q6 -29 4.6 -23.4 M2.2 -36.8 Q1 -30 2 -24.6" stroke="'+cint+'" stroke-width="2.3" fill="none" stroke-linecap="round"/>';
+  // manto cruzado con caída y ribete bordado
+  if(manto){
+    var md = 'M-13.5 -63 Q-4 -67.6 4 -65.6 Q-2 -52 6 -42 Q13 -33 16.4 -20 L17.8 -3 Q9 -6.6 5.4 -16 Q1 -27 -6 -38 Q-12 -48 -13.5 -63Z';
+    s += '<path d="'+md+'" fill="'+manto+'"/>';
+    if(o.patronManto) s += textura(md, o.patronManto, 0.35);
+    s += '<path d="'+md+'" fill="url(#sombraLat)"/>';
+    s += '<path d="M-9 -58 Q-6 -46 1 -36 Q7 -27 11 -14 M-12 -52 Q-9 -42 -3 -33" stroke="'+oscurecer(manto,0.66)+'" stroke-width="1.7" fill="none" opacity=".8"/>';
+    s += '<path d="M4 -65.6 Q-2 -52 6 -42 Q13 -33 16.4 -20" stroke="'+ribete+'" stroke-width="2.4" fill="none"/>';
+    for(i=0;i<5;i++){ var t=i/4, mx=4+Math.sin(t*2.2)*7.4, my=-63+t*40;
+      s += '<circle cx="'+mx.toFixed(1)+'" cy="'+my.toFixed(1)+'" r="1.5" fill="'+ribete+'"/>';
+    }
+    // broche
+    s += '<circle cx="-6.4" cy="-59.4" r="3.4" fill="url(#oroGrad)" stroke="#a97f14" stroke-width="1"/>';
+    s += '<circle cx="-6.4" cy="-59.4" r="1.5" fill="#8c2f3e"/>';
+  }
+  if(o.chaleco){ // chaleco de piel de oveja del pastor
+    var cd = 'M-13.5 -63 Q0 -69 13.5 -63 L15.4 -40 Q0 -36.6 -15.4 -40Z';
+    s += '<path d="'+cd+'" fill="'+o.chaleco+'"/>';
+    s += textura(cd, "patronLana", 0.55);
+    s += '<path d="'+cd+'" fill="url(#sombraLat)"/>';
+    s += '<path d="M0 -66 L0 -39" stroke="'+oscurecer(o.chaleco,0.6)+'" stroke-width="2.2"/>';
+  }
+  if(o.delantal){
+    var ad = 'M-10.6 -41 Q0 -38.6 10.6 -41 L13 -8 Q0 -4.6 -13 -8Z';
+    s += '<path d="'+ad+'" fill="'+o.delantal+'"/>';
+    s += '<path d="'+ad+'" fill="url(#sombraLat)"/>';
+    s += '<path d="M-11.6 -12 Q0 -8.8 11.6 -12" stroke="'+ribete+'" stroke-width="1.8" fill="none"/>';
+    s += '<rect x="-5" y="-24" width="10" height="8" rx="1.6" fill="none" stroke="'+oscurecer(o.delantal,0.7)+'" stroke-width="1.5"/>';
+  }
+  if(o.collar){
+    s += '<path d="M-7 -62.6 Q0 -55.4 7 -62.6" stroke="#c9a227" stroke-width="2.2" fill="none"/>';
+    for(i=0;i<5;i++){ var a=Math.PI*(0.18+i*0.16);
+      s += '<circle cx="'+(Math.cos(a)*7).toFixed(1)+'" cy="'+(-62.6+Math.sin(a)*7.4).toFixed(1)+'" r="1.9" fill="'+(i%2?"#8c2f3e":"#2e6e5e")+'" stroke="#c9a227" stroke-width="0.8"/>';
+    }
+  }
+  // brazos según pose
+  var manga = o.manga || tunica;
+  var pose = o.pose || "reposo";
+  if(pose === "oracion"){
+    s += brazo(-12.6,-58,-19,-44,-4.6,-45,manga,o.piel,9.6);
+    s += brazo(12.6,-58,19,-44,4.6,-45,manga,o.piel,9.6);
+    s += '<path d="M-3.4 -52 Q0 -57 3.4 -52 L2.6 -40 Q0 -37.6 -2.6 -40Z" fill="'+o.piel+'"/>';
+    s += '<path d="M0 -56 L0 -40" stroke="'+oscurecer(o.piel,0.7)+'" stroke-width="1.3"/>';
+  } else if(pose === "ofrenda"){
+    s += brazo(-12.6,-58,-20,-42,-9,-33,manga,o.piel,9.6);
+    s += brazo(12.6,-58,20,-42,9,-33,manga,o.piel,9.6);
+  } else if(pose === "cayado"){
+    s += brazo(-12.6,-58,-20,-40,-17,-24,manga,o.piel,9.6);
+    s += brazo(12.6,-58,21,-47,22,-36,manga,o.piel,9.6);
+  } else if(pose === "cargar"){
+    s += brazo(-12.6,-58,-21,-44,-15,-30,manga,o.piel,9.6);
+    s += brazo(12.6,-58,21,-44,15,-30,manga,o.piel,9.6);
+  } else {
+    s += brazo(-12.6,-58,-20.4,-40,-17.4,-23,manga,o.piel,9.6);
+    s += brazo(12.6,-58,20.4,-40,17.4,-23,manga,o.piel,9.6);
+  }
+  s += rostro(o);
+  if(o.extra) s += o.extra;
+  return s;
+}
+
+/* ---------- Animales ---------- */
+function ojoAnimal(x,y,r){
+  return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+(r*1.25)+'" ry="'+r+'" fill="#fffaf2"/>'+
+    '<circle cx="'+x+'" cy="'+y+'" r="'+(r*0.78)+'" fill="#2e1c10"/>'+
+    '<circle cx="'+(x+r*0.3)+'" cy="'+(y-r*0.34)+'" r="'+(r*0.3)+'" fill="#fff"/>'+
+    '<path d="M'+(x-r*1.3)+' '+(y-r*0.7)+' Q'+x+' '+(y-r*1.5)+' '+(x+r*1.3)+' '+(y-r*0.7)+'" stroke="rgba(40,24,12,.8)" stroke-width="'+(r*0.55)+'" fill="none" stroke-linecap="round"/>';
+}
+function patasAnimal(xs,yTop,color,pezuña){
+  var s = "", i;
+  for(i=0;i<xs.length;i++){
+    var x = xs[i], lejos = i%2===1;
+    s += '<path d="M'+(x-3.6)+' '+yTop+' L'+(x-2.8)+' -8 L'+(x+2.8)+' -8 L'+(x+3.6)+' '+yTop+'Z" fill="'+(lejos?oscurecer(color,0.78):color)+'"/>';
+    s += '<path d="M'+(x-3.4)+' -8 L'+(x+3.4)+' -8 L'+(x+3.8)+' -0.6 Q'+x+' 1 '+(x-3.8)+' -0.6Z" fill="'+pezuña+'"/>';
+    s += '<path d="M'+x+' -7.6 L'+x+' -1" stroke="rgba(30,18,10,.55)" stroke-width="1.4"/>';
+  }
+  return s;
+}
+function pelaje(cx,cy,rx,ry,color,n){
+  var s = "", i;
+  for(i=0;i<n;i++){
+    var a = (i*2.399)%(Math.PI*2), rr = 0.25+((i*37)%70)/100;
+    var x = cx+Math.cos(a)*rx*rr, y = cy+Math.sin(a)*ry*rr;
+    s += '<path d="M'+x.toFixed(1)+' '+y.toFixed(1)+' q5 2.4 9 1" stroke="'+(i%2?oscurecer(color,0.74):aclarar(color,0.22))+'" stroke-width="1.5" fill="none" opacity=".55" stroke-linecap="round"/>';
+  }
+  return s;
+}
+
+/* ---------- Piezas de construcción reutilizables ---------- */
+function muroPiedra(x,y,w,h,color){
+  var d = 'M'+x+' '+y+' L'+(x+w)+' '+y+' L'+(x+w)+' '+(y+h)+' L'+x+' '+(y+h)+'Z';
+  var s = '<path d="'+d+'" fill="'+color+'"/>';
+  s += textura(d,"patronPiedra",0.62);
+  s += '<path d="'+d+'" fill="url(#sombraLat)"/>';
+  s += '<path d="'+d+'" fill="none" stroke="'+oscurecer(color,0.62)+'" stroke-width="2.2"/>';
+  return s;
+}
+function vigaMadera(x,y,w,h,vertical){
+  var d = 'M'+x+' '+y+' L'+(x+w)+' '+y+' L'+(x+w)+' '+(y+h)+' L'+x+' '+(y+h)+'Z';
+  var s = '<path d="'+d+'" fill="#7a5636"/>';
+  s += textura(d,"patronMadera",0.7);
+  s += '<path d="'+d+'" fill="url(#'+(vertical?"sombraLat":"sombraAbajo")+')"/>';
+  s += '<path d="'+d+'" fill="none" stroke="#54391f" stroke-width="1.8"/>';
+  // clavos
+  if(vertical){ s += '<circle cx="'+(x+w/2)+'" cy="'+(y+7)+'" r="1.9" fill="#3a3f45"/><circle cx="'+(x+w/2)+'" cy="'+(y+h-7)+'" r="1.9" fill="#3a3f45"/>'; }
+  else { s += '<circle cx="'+(x+7)+'" cy="'+(y+h/2)+'" r="1.9" fill="#3a3f45"/><circle cx="'+(x+w-7)+'" cy="'+(y+h/2)+'" r="1.9" fill="#3a3f45"/>'; }
+  return s;
+}
+function tejadoTejas(x,y,ancho,alto,color){
+  // Tejado a dos aguas visto de frente, con filas de tejas curvas
+  var s = '<path d="M'+x+' '+y+' L'+(x+ancho/2)+' '+(y-alto)+' L'+(x+ancho)+' '+y+' L'+(x+ancho-12)+' '+(y+9)+' L'+(x+ancho/2)+' '+(y-alto+13)+' L'+(x+12)+' '+(y+9)+'Z" fill="'+color+'"/>';
+  var filas = 4, i, j;
+  for(i=0;i<filas;i++){
+    var t = i/filas, yy = y - alto*t + 2;
+    var mitad = ancho/2*(1-t*0.92);
+    for(j=0;j<Math.max(2,Math.round(mitad/11));j++){
+      var tx = x+ancho/2-mitad+8+j*15;
+      if(tx > x+ancho/2+mitad-8) break;
+      s += '<path d="M'+tx.toFixed(0)+' '+yy.toFixed(0)+' a7.5 6 0 0 0 15 0" fill="none" stroke="'+oscurecer(color,0.68)+'" stroke-width="2" opacity=".8"/>';
+      s += '<path d="M'+tx.toFixed(0)+' '+(yy-1.6).toFixed(0)+' a7.5 6 0 0 0 15 0" fill="none" stroke="'+aclarar(color,0.3)+'" stroke-width="1.2" opacity=".7"/>';
+    }
+  }
+  s += '<path d="M'+x+' '+y+' L'+(x+ancho/2)+' '+(y-alto)+' L'+(x+ancho)+' '+y+'" fill="none" stroke="'+oscurecer(color,0.6)+'" stroke-width="4" stroke-linejoin="round"/>';
+  s += '<path d="M'+(x+ancho/2-7)+' '+(y-alto+3)+' L'+(x+ancho/2+7)+' '+(y-alto+3)+'" stroke="'+aclarar(color,0.34)+'" stroke-width="5" stroke-linecap="round"/>';
+  return s;
+}
+function tejadoPaja(x,y,ancho,alto){
+  var d = 'M'+x+' '+y+' L'+(x+ancho/2)+' '+(y-alto)+' L'+(x+ancho)+' '+y+' L'+(x+ancho-14)+' '+(y+10)+' L'+(x+ancho/2)+' '+(y-alto+15)+' L'+(x+14)+' '+(y+10)+'Z';
+  var s = '<path d="'+d+'" fill="#c8a24e"/>';
+  s += textura(d,"patronPaja",0.85);
+  s += '<path d="'+d+'" fill="url(#sombraAbajo)"/>';
+  var i; for(i=0;i<22;i++){
+    var t=(i+0.5)/22, px=x+10+t*(ancho-20);
+    var py=y-(1-Math.abs(t-0.5)*2)*alto+7;
+    var dirx=(t<0.5?-0.52:0.52);
+    s += '<path d="M'+px.toFixed(0)+' '+py.toFixed(0)+' l'+(dirx*15).toFixed(1)+' 12" stroke="'+(i%3?"#a37f33":"#e6c877")+'" stroke-width="2.1" stroke-linecap="round" opacity=".8"/>';
+  }
+  s += '<path d="M'+x+' '+y+' L'+(x+ancho/2)+' '+(y-alto)+' L'+(x+ancho)+' '+y+'" fill="none" stroke="#8a6a28" stroke-width="4.4" stroke-linejoin="round"/>';
+  s += '<path d="M'+(x+ancho/2-16)+' '+(y-alto+4)+' Q'+(x+ancho/2)+' '+(y-alto-4)+' '+(x+ancho/2+16)+' '+(y-alto+4)+'" stroke="#e6c877" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  return s;
+}
+function puertaMadera(x,y,w,h,color){
+  var s = '<path d="M'+x+' '+(y+h)+' L'+x+' '+(y+h*0.22)+' Q'+(x+w/2)+' '+y+' '+(x+w)+' '+(y+h*0.22)+' L'+(x+w)+' '+(y+h)+'Z" fill="'+color+'"/>';
+  var d = 'M'+x+' '+(y+h)+' L'+x+' '+(y+h*0.22)+' Q'+(x+w/2)+' '+y+' '+(x+w)+' '+(y+h*0.22)+' L'+(x+w)+' '+(y+h)+'Z';
+  s += textura(d,"patronMadera",0.65);
+  s += '<path d="'+d+'" fill="url(#sombraLat)"/>';
+  var i; for(i=1;i<4;i++) s += '<path d="M'+(x+w*i/4)+' '+(y+h*0.16)+' L'+(x+w*i/4)+' '+(y+h)+'" stroke="'+oscurecer(color,0.6)+'" stroke-width="1.8"/>';
+  s += '<path d="M'+x+' '+(y+h*0.42)+' L'+(x+w)+' '+(y+h*0.42)+' M'+x+' '+(y+h*0.78)+' L'+(x+w)+' '+(y+h*0.78)+'" stroke="#3a3f45" stroke-width="3.2" opacity=".85"/>';
+  s += '<circle cx="'+(x+w-7)+'" cy="'+(y+h*0.6)+'" r="3.6" fill="none" stroke="#2c3036" stroke-width="2.4"/>';
+  s += '<path d="'+d+'" fill="none" stroke="'+oscurecer(color,0.55)+'" stroke-width="2.4"/>';
+  return s;
+}
+function tinaja(x,y,esc,color){
+  var s = '<g transform="translate('+x+','+y+') scale('+esc+')">';
+  var d = 'M-7 -34 Q-16 -28 -15 -14 Q-14 -2 -6 0 L6 0 Q14 -2 15 -14 Q16 -28 7 -34 L6 -39 L-6 -39Z';
+  s += '<path d="'+d+'" fill="'+color+'"/>';
+  s += volumen(d);
+  s += '<ellipse cx="0" cy="-39" rx="7" ry="2.6" fill="'+oscurecer(color,0.62)+'"/>';
+  s += '<path d="M-13 -24 Q0 -19 13 -24 M-14 -13 Q0 -8.4 14 -13" stroke="'+oscurecer(color,0.7)+'" stroke-width="1.8" fill="none"/>';
+  s += '<path d="M-8 -30 Q-12 -18 -8 -6" stroke="'+aclarar(color,0.4)+'" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".8"/>';
+  return s+'</g>';
+}
+function farolito(x,y,esc){
+  var s = '<g transform="translate('+x+','+y+') scale('+esc+')">';
+  s += resplandor(0,-12,30,0.9);
+  s += '<path d="M0 -30 L0 -24" stroke="#3a3f45" stroke-width="2.6"/>';
+  s += '<path d="M-9 -24 L9 -24 L6.4 -2 L-6.4 -2Z" fill="rgba(255,217,122,.28)" stroke="#3a3f45" stroke-width="2.2"/>';
+  s += '<path d="M-11 -24 L0 -31 L11 -24Z" fill="#2c3036"/>';
+  s += '<g class="llama"><path d="M0 -19 Q4.6 -12 2.4 -6.4 Q0 -4 -2.4 -6.4 Q-4.6 -12 0 -19Z" fill="#ffb84e"/><path d="M0 -14.6 Q2.6 -10.4 1.3 -7 Q0 -5.6 -1.3 -7 Q-2.6 -10.4 0 -14.6Z" fill="#ffe9a3"/></g>';
+  s += '<rect x="-7" y="-3" width="14" height="3.4" rx="1.6" fill="#2c3036"/>';
+  return s+'</g>';
+}
+function humo(x,y,esc){
+  var s = '<g class="humo" transform="translate('+x+','+y+') scale('+esc+')" fill="#e8e4da">';
+  s += '<circle cx="0" cy="0" r="6" opacity=".5"/><circle cx="7" cy="-11" r="8" opacity=".4"/>';
+  s += '<circle cx="17" cy="-23" r="10.4" opacity=".3"/><circle cx="30" cy="-34" r="13" opacity=".2"/>';
+  return s+'</g>';
+}
+
+/* ---------- Catálogo de piezas ----------
+   Cada pieza se dibuja con el origen (0,0) en su base. */
+var PIEZAS = {
+  /* ----- Personajes ----- */
+  portal: { nombre:"Portal", cat:"personajes", w:240, h:180, dibujo:function(){
+    var s = sombra(118);
+    // interior cálido
+    s += '<rect x="-98" y="-104" width="196" height="104" fill="#4a3220"/>';
+    s += '<rect x="-98" y="-104" width="196" height="104" fill="url(#interiorGrad)"/>';
+    if(estado.hora !== "dia") s += '<ellipse cx="0" cy="-46" rx="92" ry="56" fill="url(#resplandorGrad)" opacity=".95"/>';
+    // muros laterales de piedra con musgo
+    s += muroPiedra(-112,-98,30,98,"#9a8a72");
+    s += muroPiedra(82,-98,30,98,"#8d7d66");
+    s += '<path d="M-112 -20 Q-100 -30 -88 -18 L-88 0 L-112 0Z" fill="#5d7a35" opacity=".5"/>';
+    s += '<path d="M86 -34 Q98 -42 110 -30 L110 -12 Q96 -20 86 -14Z" fill="#5d7a35" opacity=".45"/>';
+    // vigas y postes de madera con veta y clavos
+    s += vigaMadera(-88,-106,13,106,true);
+    s += vigaMadera(75,-106,13,106,true);
+    s += vigaMadera(-112,-116,224,13,false);
+    s += '<path d="M-75 -103 L-52 -80 M75 -103 L52 -80" stroke="#6e4a2f" stroke-width="8" stroke-linecap="round"/>';
+    s += '<path d="M-75 -103 L-52 -80 M75 -103 L52 -80" stroke="#8a6540" stroke-width="3" stroke-linecap="round"/>';
+    // tejado de paja
+    s += tejadoPaja(-126,-108,252,58);
+    // suelo de tierra y paja
+    s += '<ellipse cx="0" cy="-2" rx="104" ry="11" fill="#8a6a48"/>';
+    s += '<ellipse cx="0" cy="-3.4" rx="92" ry="9" fill="#a37f4e"/>';
+    s += pajaSuelo(0,-4,170,26);
+    // María y José dentro
+    s += '<g transform="translate(-52,0) scale(.94)">'+persona({tunica:"#7a2e4d",manto:"#3f5f8a",piel:"#eebd97",pelo:"#4a2c17",tocado:"velo",colorTocado:"#f4ead2",ojosCerrados:true,pose:"oracion"})+'</g>';
+    s += '<g transform="translate(54,0) scale(.97)">'+persona({tunica:"#6b4a2f",manto:"#8a5a34",piel:"#dda26f",pelo:"#5a4632",barba:"#6e5a44",tocado:"gorro",colorTocado:"#5a3d24",pose:"cayado",
+      extra:'<path d="M23 -96 L19 -2 M23 -96 Q34 -97 33 -84" stroke="#7a5636" stroke-width="4.6" fill="none" stroke-linecap="round"/><path d="M23 -96 L19 -2" stroke="#a37f4e" stroke-width="1.8"/>'})+'</g>';
+    // pesebre con el Niño
+    s += '<g transform="translate(0,2) scale(1.06)">'+PIEZAS.nino.dibujo()+'</g>';
+    // tinajas, saco y farol colgante
+    s += tinaja(-70,0,0.92,"#a35a38");
+    s += tinaja(72,0,0.74,"#8c4a34");
+    s += '<path d="M-88 -2 Q-92 -22 -80 -26 Q-68 -22 -70 -2Z" fill="#b3a184"/><path d="M-86 -24 Q-79 -28 -73 -24" stroke="#8a7a5e" stroke-width="2.6" fill="none"/>';
+    s += farolito(-72,-84,0.78);
+    s += '<path d="M-72 -103 L-72 -108" stroke="#3a3f45" stroke-width="2"/>';
+    // hiedra en un poste
+    var i; for(i=0;i<7;i++){
+      s += hojaVid(84+((i*13)%14)-6, -14-i*12, 0.5, i*40-60, i%2?"#5d7a35":"#74963f");
+    }
+    return s;
+  }},
+  maria: { nombre:"María", cat:"personajes", w:58, h:100, dibujo:function(){
+    return persona({tunica:"#7a2e4d",manto:"#3f5f8a",piel:"#eebd97",pelo:"#4a2c17",tocado:"velo",colorTocado:"#f4ead2",ojosCerrados:true,pose:"oracion",ribete:"#e8c96a"});
+  }},
+  jose: { nombre:"José", cat:"personajes", w:62, h:104, dibujo:function(){
+    return persona({tunica:"#6b4a2f",manto:"#8a5a34",piel:"#dda26f",pelo:"#5a4632",barba:"#6e5a44",tocado:"gorro",colorTocado:"#5a3d24",pose:"cayado",
+      extra:'<path d="M23 -98 L19 -2 M23 -98 Q35 -99 34 -85" stroke="#7a5636" stroke-width="4.8" fill="none" stroke-linecap="round"/><path d="M23 -98 L19 -2" stroke="#a37f4e" stroke-width="1.9"/>'+farolito(-22,-16,0.8)});
+  }},
+  nino: { nombre:"Niño en el pesebre", cat:"personajes", w:84, h:62, dibujo:function(){
+    var s = sombra(44);
+    s += resplandor(-14,-42,40,0.75);
+    // patas y cajón de tablones
+    s += '<path d="M-28 -12 L-36 0 M28 -12 L36 0 M-22 -12 L-24 0 M22 -12 L24 0" stroke="#5f4227" stroke-width="5.4" stroke-linecap="round"/>';
+    var cd = 'M-38 -34 L38 -34 L27 -10 L-27 -10Z';
+    s += '<path d="'+cd+'" fill="#8a6540"/>';
+    s += textura(cd,"patronMadera",0.7);
+    s += '<path d="'+cd+'" fill="url(#sombraAbajo)"/>';
+    s += '<path d="M-36 -26 L36 -26 M-32 -18 L32 -18" stroke="#5f4227" stroke-width="2.2"/>';
+    s += '<circle cx="-30" cy="-30" r="2" fill="#3a3f45"/><circle cx="30" cy="-30" r="2" fill="#3a3f45"/>';
+    // paja hebra a hebra
+    s += '<ellipse cx="0" cy="-36" rx="36" ry="10" fill="#d9b968"/>';
+    var i; for(i=0;i<30;i++){
+      var px=-34+((i*53)%68), py=-40+((i*29)%10);
+      s += '<path d="M'+px+' '+py+' l'+(10+(i*17)%14)+' '+(((i*23)%9)-4)+'" stroke="'+(i%3?"#e6c877":"#b8933f")+'" stroke-width="2" stroke-linecap="round"/>';
+    }
+    // manta con pliegues y cenefa
+    var md = 'M-20 -38 Q2 -48 24 -38 Q26 -30 16 -27 Q-6 -24 -18 -29Z';
+    s += '<path d="'+md+'" fill="#f4ead2"/>';
+    s += '<path d="'+md+'" fill="url(#sombraLat)"/>';
+    s += '<path d="M-12 -41 Q-8 -33 -12 -28 M2 -44 Q5 -36 2 -27 M14 -41 Q17 -34 14 -28" stroke="#d8c9a3" stroke-width="1.8" fill="none"/>';
+    s += '<path d="M-18 -30 Q2 -25 20 -30" stroke="#8c2f3e" stroke-width="2.2" fill="none"/>';
+    // bracitos
+    s += '<path d="M-6 -40 Q-14 -46 -18 -42" stroke="#f2c094" stroke-width="5.4" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M8 -41 Q15 -47 19 -43" stroke="#f2c094" stroke-width="5.4" fill="none" stroke-linecap="round"/>';
+    s += '<circle cx="-19" cy="-42" r="3.4" fill="#f2c094"/><circle cx="20" cy="-43" r="3.4" fill="#f2c094"/>';
+    // cabecita
+    s += '<circle cx="-15" cy="-44" r="9.4" fill="#f6c79c"/>';
+    s += '<circle cx="-15" cy="-44" r="9.4" fill="url(#volumen)"/>';
+    s += '<ellipse cx="-20" cy="-40.6" rx="2.8" ry="1.9" fill="#e88a6a" opacity=".5"/>';
+    s += '<ellipse cx="-10.4" cy="-40.6" rx="2.8" ry="1.9" fill="#e88a6a" opacity=".5"/>';
+    s += '<path d="M-20.6 -45.4 Q-18.6 -43.8 -16.6 -45.4 M-13.4 -45.4 Q-11.4 -43.8 -9.4 -45.4" stroke="#6e4529" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M-16.8 -38.6 Q-15 -37.2 -13.2 -38.6" stroke="#b85a4e" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+    var j; for(j=0;j<7;j++){ var a=Math.PI*(0.12+j*0.13);
+      s += '<circle cx="'+(-15+Math.cos(a)*8.6).toFixed(1)+'" cy="'+(-47-Math.sin(a)*6.4).toFixed(1)+'" r="3.4" fill="#a97a44"/>';
+    }
+    // aureola con rayos
+    s += '<circle cx="-15" cy="-44" r="14.6" fill="none" stroke="#ffe9a3" stroke-width="4.6" opacity=".38"/>';
+    s += '<circle cx="-15" cy="-44" r="14.6" fill="none" stroke="#e8c96a" stroke-width="2.2" opacity=".92"/>';
+    return s;
+  }},
+  angel: { nombre:"Ángel", cat:"personajes", w:104, h:122, dibujo:function(){
+    var s = sombra(32,0.6);
+    s += resplandor(0,-62,58,0.6);
+    // alas plumadas en capas
+    function ala(lado){
+      var w = '<g transform="scale('+lado+',1)">';
+      var filas = [
+        {n:5, largo:46, y:-86, color:"#f7f1e2"},
+        {n:5, largo:39, y:-73, color:"#efe4cc"},
+        {n:4, largo:31, y:-61, color:"#e6d7b4"}
+      ];
+      for(var f=0;f<filas.length;f++){
+        var fila = filas[f];
+        for(var i=0;i<fila.n;i++){
+          var ang = -80 + i*16 + f*6;
+          var rad = ang*Math.PI/180;
+          var x2 = 8+Math.cos(rad)*fila.largo, y2 = fila.y+Math.sin(rad)*fila.largo*0.72+18;
+          w += '<path d="M8 '+fila.y+' Q'+(8+Math.cos(rad)*fila.largo*0.55).toFixed(1)+' '+(fila.y+Math.sin(rad)*fila.largo*0.5).toFixed(1)+' '+x2.toFixed(1)+' '+y2.toFixed(1)+
+               ' Q'+(8+Math.cos(rad)*fila.largo*0.5).toFixed(1)+' '+(fila.y+Math.sin(rad)*fila.largo*0.5+9).toFixed(1)+' 8 '+(fila.y+11)+'Z" fill="'+fila.color+'" stroke="#cbb98f" stroke-width="1.3"/>';
+          w += '<path d="M10 '+fila.y+' L'+(x2-3).toFixed(1)+' '+(y2-2).toFixed(1)+'" stroke="#cbb98f" stroke-width="1.2" opacity=".8"/>';
+        }
+      }
+      return w+'</g>';
+    }
+    s += ala(-1)+ala(1);
+    var cuerpo = persona({tunica:"#f7f1e2",manto:"#e8c96a",piel:"#f2c094",pelo:"#c98a3a",rizos:true,pose:"oracion",ribete:"#c9a227",cinturon:"#c9a227",sinPies:true});
+    s += cuerpo.replace(sombra(27),"");
+    // pies descalzos asomando
+    s += '<ellipse cx="-7" cy="-1" rx="6.4" ry="2.8" fill="#f2c094"/><ellipse cx="8" cy="-1" rx="6.4" ry="2.8" fill="#f2c094"/>';
+    // aureola luminosa
+    s += '<ellipse cx="0" cy="-99" rx="14.4" ry="4.8" fill="none" stroke="#ffe9a3" stroke-width="3.4"/>';
+    s += '<ellipse cx="0" cy="-99" rx="14.4" ry="4.8" fill="none" stroke="#c9a227" stroke-width="1.2" opacity=".7"/>';
+    return s;
+  }},
+  pastor: { nombre:"Pastor", cat:"personajes", w:70, h:106, dibujo:function(){
+    return persona({tunica:"#5d6e3e",chaleco:"#e8dcc2",piel:"#dda26f",pelo:"#3a2a1a",barba:"#3a2a1a",tocado:"gorro",colorTocado:"#4c3a26",pose:"cayado",
+      extra:'<path d="M23 -100 L19 -2 M23 -100 Q36 -101 35 -87" stroke="#7a5636" stroke-width="4.8" fill="none" stroke-linecap="round"/><path d="M23 -100 L19 -2" stroke="#a37f4e" stroke-width="1.9"/>'+
+      // zurrón de cuero
+      '<path d="M-14 -58 L-22 -34" stroke="#6e4a2f" stroke-width="3.4"/><path d="M-31 -36 L-13 -36 L-15 -16 Q-22 -12 -29 -16Z" fill="#8a5a34"/><path d="M-31 -36 L-13 -36 L-14 -27 L-30 -27Z" fill="#6e4529"/><circle cx="-22" cy="-30" r="2.2" fill="#c9a227"/>'});
+  }},
+  pastora: { nombre:"Pastora", cat:"personajes", w:70, h:100, dibujo:function(){
+    return persona({tunica:"#a34a3a",manto:"#e0d3ae",delantal:"#f0e6d2",piel:"#eebd97",pelo:"#4a2c17",peloLargo:true,tocado:"panuelo",colorTocado:"#c96f4a",pose:"cargar",
+      extra:'<g transform="translate(0,-26)"><path d="M-17 0 L17 0 L12 17 L-12 17Z" fill="#a97f4e"/><path d="M-15.4 6 L15.4 6 M-13.8 12 L13.8 12" stroke="#7a5636" stroke-width="2.4"/><path d="M-8 0 L-6 17 M0 0 L0 17 M8 0 L6 17" stroke="#8a6540" stroke-width="2.2"/><path d="M-17 0 Q0 -15 17 0" stroke="#7a5636" stroke-width="3" fill="none"/>'+
+      '<ellipse cx="-8" cy="-2.6" rx="6.4" ry="4.4" fill="#e6c877"/><ellipse cx="3" cy="-4" rx="7" ry="4.8" fill="#d9b968"/><ellipse cx="11" cy="-2" rx="5.4" ry="3.8" fill="#e6c877"/><path d="M-11 -4.6 Q-8 -7 -5 -4.6 M0 -6.4 Q3 -9 6 -6.4" stroke="#b8933f" stroke-width="1.6" fill="none"/></g>'});
+  }},
+  oveja: { nombre:"Oveja", cat:"personajes", w:92, h:72, dibujo:function(){
+    var s = sombra(44);
+    s += patasAnimal([-24,-14,20,30],-26,"#6e5a48","#3a2c20");
+    // cuerpo de lana con rizos
+    var i, j;
+    s += '<ellipse cx="-2" cy="-40" rx="37" ry="23" fill="#e9dfc9"/>';
+    for(i=0;i<26;i++){
+      var a=i*2.399, rr=0.3+((i*41)%68)/100;
+      var x=-2+Math.cos(a)*34*rr, y=-42+Math.sin(a)*20*rr, r=7.4+((i*29)%5);
+      s += '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="'+(i%3?"#f4ecd9":"#e2d4b8")+'"/>';
+      s += '<path d="M'+(x-3).toFixed(1)+' '+y.toFixed(1)+' a3.4 3.4 0 1 1 3.4 3.4" stroke="#c9b896" stroke-width="1.5" fill="none"/>';
+    }
+    s += '<ellipse cx="-2" cy="-40" rx="37" ry="23" fill="url(#sombraAbajo)" opacity=".55"/>';
+    // cabeza
+    s += '<ellipse cx="40" cy="-42" rx="12.4" ry="10" fill="#5a4a3a"/>';
+    s += '<ellipse cx="40" cy="-42" rx="12.4" ry="10" fill="url(#volumen)"/>';
+    s += '<ellipse cx="49" cy="-38" rx="6.4" ry="5" fill="#6e5a48"/>';
+    s += '<circle cx="51.4" cy="-39.4" r="1.5" fill="#2e2118"/><circle cx="47.4" cy="-37" r="1.3" fill="#2e2118"/>';
+    s += '<path d="M46 -33.4 Q49.4 -31.8 52.6 -33.6" stroke="#2e2118" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+    s += ojoAnimal(41,-45.4,2.5);
+    // oreja caída y copete de lana
+    s += '<path d="M32 -50 Q22 -52 21 -42 Q28 -38 34 -43Z" fill="#4c3d2f"/>';
+    for(j=0;j<5;j++) s += '<circle cx="'+(31+j*4.6)+'" cy="'+(-54+((j*17)%5))+'" r="5.6" fill="#f4ecd9"/>';
+    // cola
+    s += '<circle cx="-38" cy="-46" r="8" fill="#efe4cc"/><path d="M-41 -46 a3.4 3.4 0 1 1 3.4 3.4" stroke="#c9b896" stroke-width="1.5" fill="none"/>';
+    return s;
+  }},
+  burro: { nombre:"Mula", cat:"personajes", w:116, h:100, dibujo:function(){
+    var s = sombra(54);
+    s += patasAnimal([-34,-22,28,40],-30,"#8a7c6d","#4c4238");
+    // cola con borla
+    s += '<path d="M-46 -56 Q-57 -36 -52 -16" stroke="#7d7163" stroke-width="4.6" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M-52 -20 Q-58 -8 -52 0 Q-45 -8 -50 -20Z" fill="#4c4238"/>';
+    // cuerpo con volumen, panza clara y pelaje
+    var bd = 'M-48 -58 Q-50 -34 -30 -27 L34 -27 Q50 -30 50 -50 Q48 -70 22 -73 L-26 -73 Q-46 -72 -48 -58Z';
+    s += '<path d="'+bd+'" fill="#9a8d80"/>';
+    s += '<path d="'+bd+'" fill="url(#volumen)"/>';
+    s += '<path d="M-34 -30 Q0 -22 38 -30 Q30 -24 0 -23 Q-26 -24 -34 -30Z" fill="#cbbcab" opacity=".8"/>';
+    s += pelaje(0,-52,42,18,"#9a8d80",16);
+    // cruz oscura del lomo
+    s += '<path d="M-46 -66 Q0 -74 48 -64" stroke="#6e6154" stroke-width="4.4" fill="none" opacity=".8"/>';
+    s += '<path d="M14 -72 L16 -34" stroke="#6e6154" stroke-width="3.6" opacity=".55"/>';
+    // cuello y cabeza
+    s += '<path d="M36 -68 L58 -84 L72 -72 L52 -44 Q40 -52 36 -68Z" fill="#9a8d80"/>';
+    s += '<path d="M36 -68 L58 -84 L72 -72 L52 -44 Q40 -52 36 -68Z" fill="url(#sombraLat)"/>';
+    // crin
+    var i; for(i=0;i<7;i++){
+      s += '<path d="M'+(38+i*3.4)+' '+(-70-i*2.2)+' l-4 -8" stroke="#4c4238" stroke-width="3.2" stroke-linecap="round"/>';
+    }
+    // orejas largas con interior rosado
+    s += '<path d="M54 -84 L46 -112 Q58 -110 60 -88Z" fill="#8a7c6d"/><path d="M53 -88 L49 -106 Q55 -104 56 -90Z" fill="#d8a48e"/>';
+    s += '<path d="M64 -86 L62 -114 Q73 -108 70 -86Z" fill="#9a8d80"/><path d="M65 -90 L64.4 -108 Q69 -104 68 -90Z" fill="#e0b09a"/>';
+    // hocico
+    s += '<path d="M58 -86 Q78 -84 80 -68 Q80 -56 66 -54 Q54 -56 53 -70 Q53 -82 58 -86Z" fill="#a3978a"/>';
+    s += '<ellipse cx="72" cy="-60" rx="9.4" ry="7.4" fill="#d8c9b8"/>';
+    s += '<ellipse cx="75.4" cy="-62" rx="2.4" ry="3.2" fill="#5a4a3a"/><ellipse cx="68.4" cy="-60.4" rx="2" ry="2.7" fill="#5a4a3a"/>';
+    s += '<path d="M64 -53.4 Q71 -50.8 78 -53.6" stroke="#5a4a3a" stroke-width="1.9" fill="none" stroke-linecap="round"/>';
+    s += ojoAnimal(62,-76,2.9);
+    s += '<path d="M57 -80.4 l-3 -2.6 M60 -81.6 l-2 -3.4" stroke="#3a2c20" stroke-width="1.6" stroke-linecap="round"/>';
+    // cabezada de cuerda
+    s += '<path d="M54 -70 Q66 -64 79 -66 M58 -84 Q56 -68 60 -56" stroke="#8c2f3e" stroke-width="2.8" fill="none"/>';
+    s += '<circle cx="60" cy="-66" r="2.6" fill="#c9a227"/>';
+    return s;
+  }},
+  buey: { nombre:"Buey", cat:"personajes", w:128, h:96, dibujo:function(){
+    var s = sombra(60);
+    s += patasAnimal([-40,-27,34,47],-32,"#7d5133","#3a2c20");
+    s += '<path d="M-54 -60 Q-65 -38 -59 -16" stroke="#6e4529" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M-59 -20 Q-65 -6 -58 2 Q-51 -6 -56 -20Z" fill="#4c3220"/>';
+    var bd = 'M-56 -60 Q-58 -34 -34 -27 L40 -27 Q58 -31 57 -54 Q54 -76 24 -79 L-30 -79 Q-54 -77 -56 -60Z';
+    s += '<path d="'+bd+'" fill="#8a5a3a"/>';
+    s += '<path d="'+bd+'" fill="url(#volumen)"/>';
+    // manchas del pelaje
+    s += '<path d="M-44 -72 Q-24 -78 -16 -64 Q-24 -50 -42 -54 Q-52 -62 -44 -72Z" fill="#75482c" opacity=".75"/>';
+    s += '<path d="M14 -76 Q36 -78 42 -62 Q30 -52 16 -60 Q8 -70 14 -76Z" fill="#9c6a44" opacity=".8"/>';
+    s += pelaje(0,-56,48,20,"#8a5a3a",18);
+    // giba y papada
+    s += '<path d="M28 -78 Q44 -88 52 -74 Q40 -68 28 -78Z" fill="#7d5133"/>';
+    s += '<path d="M44 -58 Q54 -42 48 -28 Q40 -40 40 -54Z" fill="#7d5133"/>';
+    // cabeza con cuernos
+    s += '<path d="M48 -74 Q34 -94 18 -92 Q32 -84 40 -68Z" fill="url(#cuernoGrad)"/>';
+    s += '<path d="M66 -78 Q70 -100 84 -104 Q78 -88 76 -72Z" fill="url(#cuernoGrad)"/>';
+    s += '<path d="M40 -66 Q28 -70 24 -60 Q34 -54 42 -58Z" fill="#75482c"/>';
+    s += '<path d="M74 -70 Q86 -76 90 -66 Q82 -58 74 -62Z" fill="#75482c"/>';
+    var hd = 'M44 -78 Q60 -86 74 -76 Q82 -62 76 -46 Q66 -34 52 -38 Q40 -46 40 -62 Q40 -73 44 -78Z';
+    s += '<path d="'+hd+'" fill="#96653f"/>';
+    s += '<path d="'+hd+'" fill="url(#volumen)"/>';
+    // flequillo entre los cuernos
+    var i; for(i=0;i<6;i++) s += '<path d="M'+(48+i*4.4)+' -80 q1.6 7 -0.6 12" stroke="#5f3d22" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    // hocico rosado
+    s += '<ellipse cx="60" cy="-42" rx="14.6" ry="10.4" fill="#c49a78"/>';
+    s += '<ellipse cx="60" cy="-42" rx="14.6" ry="10.4" fill="url(#volumen)"/>';
+    s += '<ellipse cx="53.6" cy="-44" rx="3" ry="4" fill="#6e4a34"/><ellipse cx="66.4" cy="-44" rx="3" ry="4" fill="#6e4a34"/>';
+    s += '<path d="M50 -35.6 Q60 -31.6 70 -35.6" stroke="#6e4a34" stroke-width="2.1" fill="none" stroke-linecap="round"/>';
+    s += ojoAnimal(50,-64,2.9);
+    s += ojoAnimal(70,-64,2.9);
+    return s;
+  }},
+  melchor: { nombre:"Rey Melchor", cat:"personajes", w:66, h:108, dibujo:function(){
+    return persona({tunica:"#5b2a6e",manto:"#c9a227",patronTunica:"patronDamasco",piel:"#eebd97",pelo:"#e8e2d4",barba:"#e8e2d4",tocado:"corona",pose:"ofrenda",collar:true,ribete:"#e8c96a",
+      extra:'<g transform="translate(0,-34)"><rect x="-13" y="-9" width="26" height="17" rx="3" fill="#8a5a34"/><rect x="-13" y="-9" width="26" height="17" rx="3" fill="url(#sombraLat)"/><path d="M-13 -9 Q0 -17 13 -9 L13 -4 L-13 -4Z" fill="url(#oroGrad)"/><path d="M-13 -1.4 L13 -1.4" stroke="#c9a227" stroke-width="2.6"/><rect x="-3.4" y="-6" width="6.8" height="8" rx="1.6" fill="#c9a227"/><circle cx="0" cy="-2.6" r="1.8" fill="#57101f"/><circle cx="-9" cy="3.4" r="2" fill="#e8c96a"/><circle cx="9" cy="3.4" r="2" fill="#e8c96a"/></g>'});
+  }},
+  gaspar: { nombre:"Rey Gaspar", cat:"personajes", w:66, h:108, dibujo:function(){
+    return persona({tunica:"#1f5f57",manto:"#8c2f3e",patronTunica:"patronDamasco",piel:"#dda26f",pelo:"#3a2a1a",barba:"#3a2a1a",tocado:"turbante",colorTocado:"#f2ead8",pose:"ofrenda",collar:true,ribete:"#e8c96a",
+      extra:'<g transform="translate(0,-32)"><path d="M-4 -16 Q0 -22 4 -16" stroke="#a97f14" stroke-width="2.4" fill="none"/><path d="M-11 -12 L11 -12 L7 4 Q0 9 -7 4Z" fill="url(#oroGrad)"/><path d="M-11 -12 L11 -12 L9.6 -6 L-9.6 -6Z" fill="#a97f14"/><circle cx="0" cy="-1" r="2.6" fill="#8c2f3e"/><path d="M-5 6 L5 6 L3.4 10 L-3.4 10Z" fill="#a97f14"/>'+
+      '<path class="humo" d="M-3 -20 Q-7 -28 -3 -35 Q1 -42 -2 -49" stroke="#e8e4da" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".65"/><path class="humo" d="M4 -20 Q8 -27 4 -34" stroke="#e8e4da" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".5"/></g>'});
+  }},
+  baltasar: { nombre:"Rey Baltasar", cat:"personajes", w:66, h:108, dibujo:function(){
+    return persona({tunica:"#8c2f3e",manto:"#2e4a7a",patronTunica:"patronDamasco",piel:"#7a4a2b",pelo:"#241a12",tocado:"corona",pose:"ofrenda",collar:true,ribete:"#e8c96a",
+      extra:'<g transform="translate(0,-33)"><path d="M-6 -14 L6 -14 L5 -9 L-5 -9Z" fill="#a97f14"/><path d="M-5 -9 Q-13 -2 -10 6 Q-6 12 0 12 Q6 12 10 6 Q13 -2 5 -9Z" fill="#7a9e43"/><path d="M-5 -9 Q-13 -2 -10 6 Q-6 12 0 12 Q6 12 10 6 Q13 -2 5 -9Z" fill="url(#sombraLat)"/><path d="M-9 -1 Q0 3 9 -1" stroke="#e8c96a" stroke-width="2.4" fill="none"/><circle cx="0" cy="5.4" r="2.4" fill="#e8c96a"/><path d="M-6 -14 Q0 -19 6 -14" stroke="#e8c96a" stroke-width="2.2" fill="none"/></g>'});
+  }},
+  camello: { nombre:"Camello", cat:"personajes", w:140, h:130, dibujo:function(){
+    var s = sombra(62);
+    s += patasAnimal([-42,-29,36,49],-48,"#b3854e","#5a4632");
+    // cola
+    s += '<path d="M-56 -72 Q-66 -50 -60 -30" stroke="#a97a44" stroke-width="4.8" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M-60 -34 Q-66 -20 -59 -12 Q-52 -20 -56 -34Z" fill="#6e4a2f"/>';
+    // cuerpo y joroba
+    var bd = 'M-58 -74 Q-60 -48 -34 -42 L42 -42 Q60 -46 58 -70 Q54 -92 20 -95 L-32 -95 Q-56 -92 -58 -74Z';
+    s += '<path d="'+bd+'" fill="#c79a5e"/>';
+    s += '<path d="'+bd+'" fill="url(#volumen)"/>';
+    s += pelaje(-4,-70,48,20,"#c79a5e",18);
+    s += '<path d="M-24 -93 Q-6 -116 16 -96 Q-4 -86 -24 -93Z" fill="#b3854e"/>';
+    var i; for(i=0;i<8;i++) s += '<path d="M'+(-20+i*5)+' '+(-102+Math.abs(i-3.5)*2.4)+' l-2.4 -7" stroke="#8a6540" stroke-width="3" stroke-linecap="round"/>';
+    // manta bordada con borlas y alforjas
+    var md = 'M-30 -96 L24 -96 L20 -58 Q-4 -52 -26 -58Z';
+    s += '<path d="'+md+'" fill="#8c2f3e"/>';
+    s += textura(md,"patronDamasco",0.5);
+    s += '<path d="'+md+'" fill="url(#sombraLat)"/>';
+    s += '<path d="M-29 -88 L23 -88 M-27.4 -66 Q-3 -60 21 -66" stroke="#e8c96a" stroke-width="2.8" fill="none"/>';
+    for(i=0;i<6;i++){ var bx=-24+i*9.4;
+      s += '<path d="M'+bx+' -57 l0 8" stroke="#e8c96a" stroke-width="2.4"/><circle cx="'+bx+'" cy="-47" r="2.4" fill="#c9a227"/>';
+    }
+    s += '<path d="M-44 -88 L-28 -88 L-29 -62 Q-37 -58 -43 -62Z" fill="#2e4a7a"/><path d="M-44 -80 L-28.4 -80" stroke="#e8c96a" stroke-width="2.2"/>';
+    s += '<path d="M24 -88 L40 -88 L39 -62 Q31 -58 25 -62Z" fill="#1f5f57"/><path d="M24.4 -80 L40 -80" stroke="#e8c96a" stroke-width="2.2"/>';
+    // cuello curvo con pelaje y cabeza
+    s += '<path d="M42 -84 Q62 -96 60 -118 L76 -116 Q80 -88 58 -64 Q46 -72 42 -84Z" fill="#c79a5e"/>';
+    s += '<path d="M42 -84 Q62 -96 60 -118 L76 -116 Q80 -88 58 -64 Q46 -72 42 -84Z" fill="url(#sombraLat)"/>';
+    for(i=0;i<6;i++) s += '<path d="M'+(48+i*2.6)+' '+(-78-i*6)+' q-7 2 -10 8" stroke="#a97a44" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M62 -120 Q60 -130 66 -131 Q70 -126 68 -118Z" fill="#b3854e"/>';
+    s += '<path d="M62 -122 Q82 -126 88 -114 Q90 -104 78 -102 Q64 -102 60 -112Z" fill="#c79a5e"/>';
+    s += '<ellipse cx="82" cy="-108" rx="8.4" ry="6.4" fill="#d8b384"/>';
+    s += '<ellipse cx="85" cy="-110.4" rx="2.2" ry="2.8" fill="#6e4a2f"/>';
+    s += '<path d="M76 -102.4 Q82 -99.8 88 -102.8" stroke="#6e4a2f" stroke-width="1.9" fill="none" stroke-linecap="round"/>';
+    s += ojoAnimal(70,-116,2.8);
+    // brida con campanilla
+    s += '<path d="M62 -112 Q74 -106 87 -108 M66 -121 Q64 -110 68 -102" stroke="#8c2f3e" stroke-width="2.7" fill="none"/>';
+    s += '<circle cx="66" cy="-96" r="3.6" fill="url(#oroGrad)"/><path d="M63 -94.6 L69 -94.6" stroke="#a97f14" stroke-width="1.6"/>';
+    return s;
+  }},
+  lavandera: { nombre:"Lavandera", cat:"personajes", w:72, h:100, dibujo:function(){
+    return persona({tunica:"#3f6e8a",manto:"#d9e4e8",delantal:"#f4ead2",piel:"#eebd97",pelo:"#5a3d24",peloLargo:true,tocado:"panuelo",colorTocado:"#f2ead8",pose:"cargar",
+      extra:'<g transform="translate(0,-24)"><path d="M-20 -4 L20 -4 L15 15 L-15 15Z" fill="#a97f4e"/><path d="M-18.4 3 L18.4 3 M-16.6 9.6 L16.6 9.6" stroke="#7a5636" stroke-width="2.4"/><path d="M-10 -4 L-8 15 M0 -4 L0 15 M10 -4 L8 15" stroke="#8a6540" stroke-width="2.2"/>'+
+      '<path d="M-17 -4 Q-12 -14 -2 -11 Q8 -15 16 -6 Q8 -2 -2 -4 Q-11 -2 -17 -4Z" fill="#f7f1e2"/><path d="M-8 -11 Q-4 -6 -8 -3 M6 -12 Q9 -7 5 -4" stroke="#c9d4da" stroke-width="1.8" fill="none"/><path d="M12 -7 Q17 -2 14 5 L9 3 Q11 -3 9 -6Z" fill="#cfe0e8"/></g>'});
+  }},
+  lenador: { nombre:"Leñador", cat:"personajes", w:74, h:106, dibujo:function(){
+    return persona({tunica:"#7a4a34",patronTunica:"patronCuadros",manto:"#4c5e3a",piel:"#dda26f",pelo:"#3a2a1a",barba:"#4a3220",tocado:"gorro",colorTocado:"#8c2f3e",pose:"reposo",
+      extra:'<g transform="translate(-25,-50) rotate(-26)"><rect x="-3.2" y="-4" width="6.4" height="42" rx="3" fill="#8a6540"/><path d="M-3 -2 L-24 -12 Q-27 0 -24 13 L-3 9Z" fill="url(#plataGrad)" stroke="#6e7a82" stroke-width="1.4"/><path d="M-23 -10 Q-26 0 -23 11" stroke="#e8eef2" stroke-width="2.4" fill="none"/></g>'+
+      // haz de leña a la espalda
+      '<g transform="translate(21,-58) rotate(14)"><rect x="-4" y="-24" width="8" height="34" rx="3.4" fill="#8a6540"/><rect x="5" y="-21" width="8" height="32" rx="3.4" fill="#7a5636"/><ellipse cx="0" cy="-24" rx="4.4" ry="2.6" fill="#d9b98c"/><ellipse cx="9" cy="-21" rx="4.4" ry="2.6" fill="#c9a878"/><path d="M-5 -8 L14 -8" stroke="#5a4632" stroke-width="3"/></g>'});
+  }},
+
+  /* ----- Paisaje clásico ----- */
+  palmera: { nombre:"Palmera", cat:"paisaje", w:130, h:182, dibujo:function(){
+    var s = sombra(38);
+    // tronco anillado y curvo
+    s += '<path d="M-6 0 Q0 -72 13 -132 L25 -130 Q13 -68 9 0Z" fill="#8a6a4a"/>';
+    s += '<path d="M-6 0 Q0 -72 13 -132 L25 -130 Q13 -68 9 0Z" fill="url(#sombraLat)"/>';
+    var i; for(i=0;i<11;i++){
+      var t=i/10, y=-8-t*118, x=-3+t*17;
+      s += '<path d="M'+(x-5).toFixed(1)+' '+y.toFixed(0)+' Q'+(x+2).toFixed(1)+' '+(y+4).toFixed(0)+' '+(x+9).toFixed(1)+' '+y.toFixed(0)+'" stroke="#6e5236" stroke-width="2.4" fill="none"/>';
+    }
+    // dátiles
+    s += racimo(10,-124,1.15,"#c98a3a")+racimo(28,-122,1.05,"#d99a44");
+    // frondas con foliolos
+    for(i=0;i<8;i++){
+      var a=(-168+i*27)*Math.PI/180;
+      var x2=19+Math.cos(a)*66, y2=-134+Math.sin(a)*36+30;
+      var cx=19+Math.cos(a)*38, cy=-134+Math.sin(a)*40-14;
+      s += '<path d="M19 -134 Q'+cx.toFixed(0)+' '+cy.toFixed(0)+' '+x2.toFixed(0)+' '+y2.toFixed(0)+'" stroke="#3f6e35" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+      var j; for(j=1;j<=7;j++){
+        var t2=j/8;
+        var px=(1-t2)*(1-t2)*19+2*(1-t2)*t2*cx+t2*t2*x2;
+        var py=(1-t2)*(1-t2)*(-134)+2*(1-t2)*t2*cy+t2*t2*y2;
+        var largo=15*(1-t2*0.45);
+        s += '<path d="M'+px.toFixed(1)+' '+py.toFixed(1)+' l'+(-largo*0.55).toFixed(1)+' '+(largo*0.75).toFixed(1)+' M'+px.toFixed(1)+' '+py.toFixed(1)+' l'+(largo*0.55).toFixed(1)+' '+(largo*0.75).toFixed(1)+'" stroke="'+(j%2?"#4c7a3e":"#5d8a46")+'" stroke-width="2.3" stroke-linecap="round"/>';
+      }
+    }
+    s += mata(-16,0,0.9,"#5d7a35")+mata(22,1,0.75,"#4c6e3a");
+    return s;
+  }},
+  pino: { nombre:"Pino", cat:"paisaje", w:92, h:146, dibujo:function(){
+    var s = sombra(40);
+    s += '<path d="M-5 0 L-3.4 -34 L3.4 -34 L5 0Z" fill="#6b4226"/>';
+    s += '<path d="M-2 -30 Q0 -16 -1.4 -4 M2.4 -28 Q3 -14 2 -4" stroke="#4c2e1a" stroke-width="1.8" fill="none"/>';
+    // capas de ramas con agujas
+    var capas=[{y:-26,w:44},{y:-52,w:38},{y:-78,w:30},{y:-102,w:21},{y:-122,w:12}];
+    var i,j;
+    for(i=0;i<capas.length;i++){
+      var c=capas[i], alto=34;
+      var d='M0 '+(c.y-alto)+' Q'+(c.w*0.62)+' '+(c.y-alto*0.42)+' '+c.w+' '+c.y+
+            ' Q'+(c.w*0.55)+' '+(c.y-7)+' '+(c.w*0.34)+' '+(c.y+1)+
+            ' Q'+(c.w*0.18)+' '+(c.y-6)+' 0 '+(c.y+2)+
+            ' Q'+(-c.w*0.18)+' '+(c.y-6)+' '+(-c.w*0.34)+' '+(c.y+1)+
+            ' Q'+(-c.w*0.55)+' '+(c.y-7)+' '+(-c.w)+' '+c.y+
+            ' Q'+(-c.w*0.62)+' '+(c.y-alto*0.42)+' 0 '+(c.y-alto)+'Z';
+      s += '<path d="'+d+'" fill="'+(i%2?"#2e5e3e":"#356b46")+'"/>';
+      s += '<path d="'+d+'" fill="url(#sombraLat)"/>';
+      for(j=0;j<9;j++){
+        var nx=-c.w+6+j*(c.w*2-12)/8, ny=c.y-4-((j*23)%12);
+        s += '<path d="M'+nx.toFixed(0)+' '+ny+' l-3 7 M'+nx.toFixed(0)+' '+ny+' l3 7" stroke="'+(j%2?"#22492f":"#47855a")+'" stroke-width="1.9" stroke-linecap="round"/>';
+      }
+    }
+    // piñas
+    s += '<ellipse cx="-20" cy="-44" rx="4" ry="6.4" fill="#7a5636"/><ellipse cx="17" cy="-68" rx="3.6" ry="5.8" fill="#7a5636"/><ellipse cx="-9" cy="-92" rx="3.2" ry="5" fill="#8a6540"/>';
+    s += mata(-30,0,0.8,"#4c6e3a")+mata(30,1,0.7,"#5d7a35");
+    return s;
+  }},
+  cipres: { nombre:"Ciprés", cat:"paisaje", w:50, h:164, dibujo:function(){
+    var s = sombra(22);
+    s += '<path d="M-3.6 0 L-2.6 -20 L2.6 -20 L3.6 0Z" fill="#6b4226"/>';
+    var d='M0 -162 Q15 -128 14.6 -86 Q14 -34 7 -14 Q0 -8 -7 -14 Q-14 -34 -14.6 -86 Q-15 -128 0 -162Z';
+    s += '<path d="'+d+'" fill="#274d33"/>';
+    s += '<path d="'+d+'" fill="url(#sombraLat)"/>';
+    var i; for(i=0;i<26;i++){
+      var t=i/25, y=-152+t*132, ancho=13*Math.sin(Math.PI*(0.12+t*0.8));
+      var x=((i*37)%100)/100*ancho*2-ancho;
+      s += '<path d="M'+x.toFixed(1)+' '+y.toFixed(0)+' q2.4 9 0.6 17" stroke="'+(i%3?"#356544":"#1d3d27")+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    }
+    s += '<path d="M-4 -150 Q-9 -96 -6 -34" stroke="#47855a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>';
+    s += mata(-14,0,0.65,"#4c6e3a")+mata(15,1,0.6,"#5d7a35");
+    return s;
+  }},
+  casa: { nombre:"Casa de Belén", cat:"paisaje", w:164, h:146, dibujo:function(){
+    var s = sombra(84);
+    s += humo(46,-118,0.95);
+    s += muroPiedra(-68,-86,136,86,"#e0cda6");
+    // zócalo y esquina de sillares
+    s += '<rect x="-68" y="-16" width="136" height="16" fill="#b8a184" opacity=".8"/>';
+    s += tejadoTejas(-80,-84,160,46,"#a34a3a");
+    s += '<rect x="38" y="-122" width="16" height="30" fill="#c3ab7c"/><rect x="35" y="-126" width="22" height="6" rx="2" fill="#a98f63"/>';
+    // puerta con toldo y farol
+    s += puertaMadera(-14,-52,28,52,"#6e4a2f");
+    s += '<path d="M-24 -56 L24 -56 L18 -66 L-18 -66Z" fill="#8c2f3e"/>';
+    s += '<path d="M-18 -66 L-12 -56 M-6 -66 L-4 -56 M6 -66 L4 -56 M18 -66 L12 -56" stroke="#f0e6d2" stroke-width="3.4"/>';
+    s += farolito(26,-44,0.82);
+    // ventanas con contraventanas y macetas
+    s += ventana(-56,-70,22,27)+ventana(34,-70,22,27);
+    s += '<rect x="-64" y="-72" width="7" height="29" rx="2" fill="#4c6e52"/><rect x="-33" y="-72" width="7" height="29" rx="2" fill="#4c6e52"/>';
+    s += '<rect x="26" y="-72" width="7" height="29" rx="2" fill="#4c6e52"/><rect x="57" y="-72" width="7" height="29" rx="2" fill="#4c6e52"/>';
+    s += '<path d="M-57 -40 L-33 -40 L-36 -31 L-54 -31Z" fill="#a35a38"/><path d="M33 -40 L57 -40 L54 -31 L36 -31Z" fill="#a35a38"/>';
+    var i; for(i=0;i<5;i++){
+      s += '<circle cx="'+(-52+i*5)+'" cy="-42" r="3" fill="'+(i%2?"#c94a5e":"#e8768a")+'"/>';
+      s += '<circle cx="'+(38+i*5)+'" cy="-42" r="3" fill="'+(i%2?"#e8768a":"#c94a5e")+'"/>';
+    }
+    s += tinaja(-52,0,0.85,"#a35a38")+tinaja(54,0,0.68,"#8c4a34");
+    s += mata(-70,0,0.8,"#5d7a35")+mata(70,1,0.7,"#4c6e3a");
+    return s;
+  }},
+  castillo: { nombre:"Castillo", cat:"paisaje", w:186, h:206, dibujo:function(){
+    var s = sombra(94);
+    // torres
+    s += muroPiedra(-92,-146,40,146,"#a6957a");
+    s += muroPiedra(52,-146,40,146,"#9c8a6e");
+    s += '<path d="M-98 -144 L-72 -188 L-46 -144Z" fill="#7a2e3e"/><path d="M46 -144 L72 -188 L98 -144Z" fill="#7a2e3e"/>';
+    s += '<path d="M-98 -144 L-72 -188 L-46 -144" fill="none" stroke="#5f2230" stroke-width="3.4" stroke-linejoin="round"/>';
+    s += '<path d="M46 -144 L72 -188 L98 -144" fill="none" stroke="#5f2230" stroke-width="3.4" stroke-linejoin="round"/>';
+    var i; for(i=0;i<5;i++){
+      s += '<path d="M'+(-90+i*9)+' '+(-152-i*0)+' l4 -12" stroke="#5f2230" stroke-width="1.8" opacity=".6"/>';
+      s += '<path d="M'+(54+i*9)+' -152 l4 -12" stroke="#5f2230" stroke-width="1.8" opacity=".6"/>';
+    }
+    // lienzo central con almenas
+    s += muroPiedra(-56,-112,112,112,"#b8a88e");
+    for(i=0;i<6;i++) s += muroPiedra(-54+i*19,-128,13,17,"#b8a88e");
+    s += '<rect x="-58" y="-113" width="116" height="5" fill="#97866a"/>';
+    // puerta con rastrillo y escudo
+    s += '<path d="M-19 0 L-19 -46 Q0 -62 19 -46 L19 0Z" fill="#33241a"/>';
+    for(i=0;i<5;i++) s += '<path d="M'+(-14+i*7)+' -50 L'+(-14+i*7)+' -2" stroke="#5a646e" stroke-width="2.6"/>';
+    s += '<path d="M-18 -34 L18 -34 M-18 -18 L18 -18" stroke="#5a646e" stroke-width="2.6"/>';
+    s += '<path d="M-19 0 L-19 -46 Q0 -62 19 -46 L19 0" fill="none" stroke="#7a6a52" stroke-width="5"/>';
+    s += '<path d="M-11 -96 L11 -96 L11 -78 Q11 -68 0 -64 Q-11 -68 -11 -78Z" fill="#57101f" stroke="#c9a227" stroke-width="2.2"/>';
+    s += '<path d="M0 -92 L0 -70 M-7 -86 L7 -86" stroke="#e8c96a" stroke-width="2.6"/>';
+    // saeteras y ventanas
+    s += ventana(-79,-128,14,22)+ventana(65,-128,14,22);
+    s += '<rect x="-40" y="-92" width="6" height="20" rx="3" fill="#33241a"/><rect x="34" y="-92" width="6" height="20" rx="3" fill="#33241a"/>';
+    if(estado.hora!=="dia"){ s += '<rect x="-40" y="-92" width="6" height="20" rx="3" fill="#ffd97a" opacity=".85"/><rect x="34" y="-92" width="6" height="20" rx="3" fill="#ffd97a" opacity=".85"/>'; }
+    // estandarte
+    s += '<path d="M0 -128 L0 -164" stroke="#5a4632" stroke-width="3.4" stroke-linecap="round"/>';
+    s += '<path d="M0 -164 Q16 -160 28 -164 L22 -155 Q12 -151 0 -154Z" fill="#c9a227"/>';
+    s += '<circle cx="10" cy="-158" r="3" fill="#57101f"/>';
+    // hiedra y rocas al pie
+    for(i=0;i<8;i++) s += hojaVid(-88+((i*17)%22),-10-i*13,0.52,i*47,"#5d7a35");
+    s += '<path d="M58 0 L72 -16 L92 -8 L96 0Z" fill="#8d8578"/><path d="M-96 0 L-84 -12 L-64 -6 L-58 0Z" fill="#97866f"/>';
+    return s;
+  }},
+  pozo: { nombre:"Pozo", cat:"paisaje", w:104, h:122, dibujo:function(){
+    var s = sombra(52);
+    // brocal de piedra
+    var bd='M-42 -38 L42 -38 L35 0 L-35 0Z';
+    s += '<path d="'+bd+'" fill="#a6957a"/>';
+    s += textura(bd,"patronPiedra",0.65);
+    s += '<path d="'+bd+'" fill="url(#sombraLat)"/>';
+    s += '<ellipse cx="0" cy="-38" rx="42" ry="10" fill="#8a7a66"/>';
+    s += '<ellipse cx="0" cy="-38" rx="33" ry="7.4" fill="#22303c"/>';
+    s += '<ellipse cx="0" cy="-37" rx="30" ry="6.2" fill="url(#aguaGrad)"/>';
+    s += '<path d="M-20 -38 Q-8 -40.4 4 -38 M8 -36.4 Q18 -38 26 -36.6" stroke="rgba(255,255,255,.7)" stroke-width="1.9" fill="none" stroke-linecap="round"/>';
+    // postes, torno y tejadillo de tejas
+    s += vigaMadera(-44,-96,8,62,true);
+    s += vigaMadera(36,-96,8,62,true);
+    s += '<rect x="-38" y="-88" width="76" height="9" rx="4" fill="#7a5636"/>';
+    s += '<path d="M-38 -83.5 L38 -83.5" stroke="#54391f" stroke-width="2"/>';
+    var i; for(i=0;i<7;i++) s += '<path d="M'+(-12+i*4)+' -88 l0 9" stroke="#b3a184" stroke-width="2.2"/>';
+    s += '<circle cx="46" cy="-83.5" r="7" fill="none" stroke="#54391f" stroke-width="3.2"/>';
+    s += '<path d="M46 -83.5 L54 -76" stroke="#54391f" stroke-width="3.4" stroke-linecap="round"/><circle cx="55" cy="-75" r="3" fill="#7a5636"/>';
+    s += tejadoTejas(-56,-94,112,30,"#a34a3a");
+    // cuerda y cubo
+    s += '<path d="M0 -80 L0 -56" stroke="#8a7a5e" stroke-width="2.8"/>';
+    s += '<path d="M-11 -56 L11 -56 L8 -38 L-8 -38Z" fill="#8a6540"/>';
+    s += '<path d="M-11 -56 L11 -56 L8 -38 L-8 -38Z" fill="url(#sombraLat)"/>';
+    s += '<path d="M-10.4 -50 L10.4 -50 M-9.4 -43 L9.4 -43" stroke="#4a4a52" stroke-width="2.6"/>';
+    s += '<ellipse cx="0" cy="-56" rx="11" ry="2.8" fill="url(#aguaGrad)"/>';
+    s += '<path d="M-11 -56 Q0 -68 11 -56" stroke="#5a646e" stroke-width="2.2" fill="none"/>';
+    s += mata(-48,0,0.8,"#5d7a35")+mata(48,1,0.7,"#4c6e3a");
+    s += '<ellipse cx="34" cy="-1" rx="13" ry="3.4" fill="url(#aguaGrad)" opacity=".8"/>';
+    return s;
+  }},
+  hoguera: { nombre:"Hoguera", cat:"paisaje", w:94, h:88, dibujo:function(){
+    var s = sombra(46);
+    s += '<circle cx="0" cy="-30" r="42" fill="url(#resplandorGrad)" opacity="'+(estado.hora==="dia"?0.35:0.95)+'"/>';
+    // ceniza y brasas
+    s += '<ellipse cx="0" cy="-4" rx="34" ry="8" fill="#5a4a42"/>';
+    s += '<ellipse cx="0" cy="-5.4" rx="26" ry="6" fill="#8a7a72"/>';
+    var i; for(i=0;i<12;i++){
+      s += '<circle cx="'+(-24+((i*41)%48))+'" cy="'+(-8+((i*19)%7))+'" r="'+(2+(i*13)%3)+'" fill="'+(i%2?"#e8762e":"#ffb84e")+'" opacity=".95"/>';
+    }
+    // troncos cruzados con veta y extremos
+    function tronco(x1,y1,x2,y2){
+      var t='<path d="M'+x1+' '+y1+' L'+x2+' '+y2+'" stroke="#54391f" stroke-width="11" stroke-linecap="round"/>';
+      t+='<path d="M'+x1+' '+y1+' L'+x2+' '+y2+'" stroke="#7a5636" stroke-width="7.6" stroke-linecap="round"/>';
+      t+='<circle cx="'+x1+'" cy="'+y1+'" r="4.6" fill="#d9b98c"/><circle cx="'+x1+'" cy="'+y1+'" r="2.4" fill="none" stroke="#a37f4e" stroke-width="1.4"/>';
+      return t;
+    }
+    s += tronco(-32,-6,24,-18)+tronco(32,-6,-24,-18)+tronco(-26,-16,28,-10);
+    // llamas en capas
+    s += '<g class="llama">';
+    s += '<path d="M0 -78 Q24 -46 15 -20 Q8 -8 0 -8 Q-8 -8 -15 -20 Q-24 -46 0 -78Z" fill="#d95f22" opacity=".92"/>';
+    s += '<path d="M-9 -60 Q4 -40 8 -20 Q2 -10 -6 -16 Q-14 -32 -9 -60Z" fill="#e8762e"/>';
+    s += '<path d="M4 -64 Q16 -42 10 -20 Q4 -11 -2 -17 Q-6 -38 4 -64Z" fill="#f49a3a"/>';
+    s += '<path d="M0 -48 Q10 -30 6 -16 Q0 -10 -6 -16 Q-10 -30 0 -48Z" fill="#ffc94e"/>';
+    s += '<path d="M0 -32 Q5.4 -21 3 -14 Q0 -11 -3 -14 Q-5.4 -21 0 -32Z" fill="#ffe9a3"/>';
+    s += '</g>';
+    // chispas y humo
+    for(i=0;i<9;i++) s += '<circle class="chispa" cx="'+(-16+((i*29)%34))+'" cy="'+(-52-((i*37)%30))+'" r="'+(1.4+(i%3)*0.6)+'" fill="#ffc94e" style="animation-delay:'+(i*0.37).toFixed(2)+'s"/>';
+    s += humo(4,-76,0.8);
+    // piedras del corro con musgo
+    var piedras=[[-38,-6,10],[-24,1,9],[0,3,10],[24,1,9],[38,-6,10],[-14,-3,7],[15,-3,7]];
+    for(i=0;i<piedras.length;i++){
+      var p=piedras[i];
+      s += '<path d="M'+(p[0]-p[2])+' '+p[1]+' Q'+(p[0]-p[2]*0.5)+' '+(p[1]-p[2]*1.15)+' '+p[0]+' '+(p[1]-p[2]*1.05)+' Q'+(p[0]+p[2]*0.7)+' '+(p[1]-p[2]*0.9)+' '+(p[0]+p[2])+' '+p[1]+'Z" fill="#8d8578"/>';
+      s += '<path d="M'+(p[0]-p[2]*0.6)+' '+(p[1]-p[2]*0.72)+' Q'+p[0]+' '+(p[1]-p[2]*1.05)+' '+(p[0]+p[2]*0.5)+' '+(p[1]-p[2]*0.7)+'" stroke="#a39a87" stroke-width="2.2" fill="none"/>';
+    }
+    return s;
+  }},
+  rocas: { nombre:"Rocas", cat:"paisaje", w:142, h:88, dibujo:function(){
+    var s = sombra(70);
+    var facetas=[
+      ['M-68 0 L-48 -50 L-10 -64 L24 -44 L36 0Z','#8d8578'],
+      ['M-10 -64 L24 -44 L12 0 L-22 0Z','#7a7264'],
+      ['M24 -44 L56 -34 L68 0 L36 0Z','#9a927f'],
+      ['M-48 -50 L-10 -64 L-17 -38 L-42 -29Z','#a39a87'],
+      ['M-68 0 L-48 -50 L-42 -29 L-36 0Z','#847c6e']
+    ];
+    var i; for(i=0;i<facetas.length;i++){
+      s += '<path d="'+facetas[i][0]+'" fill="'+facetas[i][1]+'"/>';
+      s += textura(facetas[i][0],"patronPiedra",0.3);
+    }
+    // grietas y musgo
+    s += '<path d="M-34 -52 L-26 -34 L-32 -18 M8 -50 L2 -32 L9 -14 M44 -36 L40 -20 L47 -6" stroke="#5f584c" stroke-width="2.2" fill="none"/>';
+    s += '<path d="M-52 -22 Q-38 -30 -26 -20 L-30 -8 Q-44 -12 -52 -22Z" fill="#5d7a35" opacity=".55"/>';
+    s += '<path d="M30 -18 Q44 -24 54 -14 L50 -4 Q38 -8 30 -18Z" fill="#74963f" opacity=".5"/>';
+    s += mata(-58,0,0.85,"#5d7a35")+mata(60,1,0.75,"#4c6e3a")+mata(4,2,0.6,"#74963f");
+    s += '<ellipse cx="-16" cy="-1" rx="9" ry="3.4" fill="#97866f"/><ellipse cx="30" cy="0" rx="7" ry="2.8" fill="#8d8578"/>';
+    return s;
+  }},
+  valla: { nombre:"Valla", cat:"paisaje", w:164, h:60, dibujo:function(){
+    var s = sombra(80,0.55);
+    var i;
+    for(i=0;i<5;i++){
+      var x=-74+i*37, alto=46+((i*17)%7);
+      s += '<path d="M'+x+' 0 L'+x+' '+(-alto+6)+' Q'+(x+4.4)+' '+(-alto-2)+' '+(x+8.8)+' '+(-alto+6)+' L'+(x+8.8)+' 0Z" fill="#7a5636"/>';
+      s += '<path d="M'+(x+2.4)+' '+(-alto+8)+' L'+(x+2.4)+' -4 M'+(x+6)+' '+(-alto+9)+' L'+(x+6)+' -5" stroke="#54391f" stroke-width="1.6" opacity=".75"/>';
+    }
+    function travesano(y){
+      var t='<rect x="-80" y="'+y+'" width="160" height="8.4" rx="4" fill="#8a6540"/>';
+      t+='<rect x="-80" y="'+y+'" width="160" height="8.4" rx="4" fill="url(#patronMadera)" opacity=".6"/>';
+      t+='<path d="M-76 '+(y+2.4)+' Q0 '+(y+5.4)+' 76 '+(y+2.4)+'" stroke="#a37f4e" stroke-width="1.8" fill="none"/>';
+      for(var j=0;j<5;j++) t+='<circle cx="'+(-69.6+j*37)+'" cy="'+(y+4.2)+'" r="1.9" fill="#3a3f45"/>';
+      return t;
+    }
+    s += travesano(-40)+travesano(-20);
+    // enredadera con hojas
+    s += '<path d="M-78 -12 Q-40 -30 0 -18 Q42 -32 78 -16" stroke="#4c6e3a" stroke-width="2.6" fill="none"/>';
+    for(i=0;i<9;i++) s += hojaVid(-70+i*17.5,-16-((i*23)%12),0.46,i*41-80,i%2?"#5d7a35":"#74963f");
+    s += mata(-52,1,0.75,"#5d7a35")+mata(18,2,0.65,"#4c6e3a")+mata(64,1,0.8,"#74963f");
+    return s;
+  }},
+  farol: { nombre:"Farol", cat:"paisaje", w:54, h:130, dibujo:function(){
+    var s = sombra(22);
+    s += '<ellipse cx="0" cy="-2" rx="13" ry="4.4" fill="#3a3f45"/><rect x="-5" y="-12" width="10" height="11" rx="3" fill="#2c3036"/>';
+    s += '<rect x="-3" y="-92" width="6" height="82" fill="#3a3f45"/>';
+    s += '<path d="M-1.4 -90 L-1.4 -14" stroke="#5a646e" stroke-width="1.8"/>';
+    s += '<rect x="-6.4" y="-58" width="12.8" height="5" rx="2.4" fill="#2c3036"/>';
+    s += '<path d="M-16 -92 Q-16 -80 -7 -78 M16 -92 Q16 -80 7 -78" stroke="#3a3f45" stroke-width="3.2" fill="none"/>';
+    s += resplandor(0,-104,44,0.95);
+    // fanal de cristal con llama
+    s += '<path d="M-13 -92 L13 -92 L9.4 -118 L-9.4 -118Z" fill="rgba(255,233,163,.30)" stroke="#2c3036" stroke-width="3"/>';
+    if(estado.hora==="dia") s += '<path d="M-10 -94 L2 -116 L6 -116 L-4 -94Z" fill="rgba(255,255,255,.5)"/>';
+    s += '<g class="llama"><path d="M0 -114 Q6.4 -104 3.4 -96.4 Q0 -93 -3.4 -96.4 Q-6.4 -104 0 -114Z" fill="#ffb84e"/><path d="M0 -107 Q3.6 -101 1.8 -96.8 Q0 -95 -1.8 -96.8 Q-3.6 -101 0 -107Z" fill="#ffe9a3"/></g>';
+    s += '<path d="M0 -118 L0 -92 M-11.4 -105 L11.4 -105" stroke="#2c3036" stroke-width="2"/>';
+    s += '<path d="M-15 -118 L0 -132 L15 -118Z" fill="#2c3036"/>';
+    s += '<circle cx="0" cy="-134" r="3.2" fill="#c9a227"/>';
+    s += '<rect x="-14" y="-93.4" width="28" height="4.4" rx="2" fill="#2c3036"/>';
+    return s;
+  }},
+  camino: { nombre:"Camino", cat:"paisaje", w:210, h:52, dibujo:function(){
+    var s = '<path d="M-102 4 Q-34 -20 24 -13 Q74 -7 102 4 Q46 16 -24 13 Q-74 11 -102 4Z" fill="#c9a878"/>';
+    s += '<path d="M-102 4 Q-34 -20 24 -13 Q74 -7 102 4 Q46 16 -24 13 Q-74 11 -102 4Z" fill="url(#patronArena)" opacity=".8"/>';
+    s += '<path d="M-92 1 Q-30 -13 28 -8 Q72 -4 94 2" stroke="#a37f4e" stroke-width="3" fill="none" opacity=".8"/>';
+    s += '<path d="M-88 7 Q-24 1 40 4 Q76 6 92 6" stroke="#a37f4e" stroke-width="2.6" fill="none" opacity=".65"/>';
+    // piedras y huellas
+    var i; for(i=0;i<16;i++){
+      var x=-92+((i*61)%184), y=-8+((i*37)%17);
+      s += '<ellipse cx="'+x+'" cy="'+y+'" rx="'+(4+(i*13)%6)+'" ry="'+(2+(i*7)%2.4)+'" fill="'+(i%2?"#b8935e":"#d9bc8c")+'"/>';
+    }
+    for(i=0;i<6;i++){
+      var hx=-72+i*28;
+      s += '<ellipse cx="'+hx+'" cy="'+(i%2?2:-4)+'" rx="5.4" ry="2.7" fill="#a37f4e" opacity=".75" transform="rotate(-8 '+hx+' 0)"/>';
+      s += '<ellipse cx="'+(hx+13)+'" cy="'+(i%2?-4:3)+'" rx="5.4" ry="2.7" fill="#a37f4e" opacity=".75" transform="rotate(-8 '+(hx+13)+' 0)"/>';
+    }
+    s += mata(-96,-2,0.8,"#5d7a35")+mata(96,0,0.75,"#4c6e3a")+mata(-30,-13,0.6,"#74963f")+mata(52,-11,0.62,"#5d7a35");
+    return s;
+  }},
+  montana: { nombre:"Monte", cat:"paisaje", w:230, h:164, dibujo:function(){
+    var s = sombra(112,0.7);
+    var d='M-114 0 L-34 -140 L8 -92 L48 -154 L114 0Z';
+    s += '<path d="'+d+'" fill="#7d8a7a"/>';
+    s += '<path d="M48 -154 L114 0 L34 0 L8 -92Z" fill="#66755f"/>';
+    s += '<path d="M-34 -140 L8 -92 L-6 0 L-114 0Z" fill="#8a9784" opacity=".75"/>';
+    // estratos y barrancos
+    var i; for(i=0;i<5;i++){
+      var y=-26-i*24;
+      s += '<path d="M'+(-96+i*13)+' '+y+' Q0 '+(y-16)+' '+(96-i*12)+' '+y+'" stroke="rgba(60,74,58,.5)" stroke-width="3.4" fill="none"/>';
+    }
+    s += '<path d="M-30 -128 L-18 -84 L-28 -40 M44 -140 L38 -96 L48 -52 M8 -86 L2 -44 L10 -10" stroke="rgba(52,66,50,.55)" stroke-width="3" fill="none"/>';
+    // nieve en las cumbres
+    s += '<path d="M48 -154 L72 -112 L56 -119 L44 -104 L32 -120 L24 -108Z" fill="#f4f0e2"/>';
+    s += '<path d="M-34 -140 L-14 -106 L-28 -112 L-38 -99 L-50 -113 L-58 -102Z" fill="#f4f0e2"/>';
+    s += '<path d="M48 -154 L72 -112 L56 -119 L50 -128Z" fill="#d8e2ea"/>';
+    // pinos en las laderas
+    function pinoMini(x,y,esc){
+      return '<g transform="translate('+x+','+y+') scale('+esc+')"><path d="M0 -30 L10 -12 L4.6 -12 L13 2 L-13 2 L-4.6 -12 L-10 -12Z" fill="#2e5e3e"/><rect x="-1.8" y="0" width="3.6" height="6" fill="#6b4226"/></g>';
+    }
+    s += pinoMini(-72,-18,1)+pinoMini(-48,-34,0.85)+pinoMini(74,-24,1.05)+pinoMini(52,-44,0.8)+pinoMini(-14,-16,0.9)+pinoMini(24,-20,0.75);
+    // arroyo que baja
+    s += '<path d="M6 -88 Q-2 -58 8 -34 Q14 -18 6 0" stroke="#a8c8d8" stroke-width="4.4" fill="none" stroke-linecap="round" opacity=".85"/>';
+    s += '<path d="M6 -88 Q-2 -58 8 -34" stroke="#e8f4f8" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+    s += mata(-100,0,0.9,"#4c6e3a")+mata(102,1,0.85,"#5d7a35");
+    return s;
+  }},
+
+  /* ----- Toque riojano ----- */
+  vinedo: { nombre:"Viñedo", cat:"riojano", w:230, h:108, dibujo:function(){
+    var s = sombra(110,0.6);
+    // tierra labrada con surcos
+    s += '<path d="M-112 4 Q0 -16 112 4 L104 11 Q0 -3 -104 11Z" fill="#7a5636"/>';
+    s += '<path d="M-104 2 Q0 -13 104 2 M-96 7 Q0 -6 96 7" stroke="#5f4227" stroke-width="2.6" fill="none" opacity=".8"/>';
+    var i,j;
+    for(i=0;i<18;i++) s += '<ellipse cx="'+(-100+((i*59)%200))+'" cy="'+(2+((i*23)%8))+'" rx="'+(3+(i*11)%5)+'" ry="2" fill="'+(i%2?"#8a6540":"#6e4a2f")+'"/>';
+    // postes y alambres
+    for(i=0;i<5;i++){
+      var px=-96+i*48;
+      s += '<rect x="'+px+'" y="-72" width="5.4" height="74" rx="2.4" fill="#6e4a2f"/>';
+      s += '<path d="M'+(px+1.6)+' -70 L'+(px+1.6)+' -4" stroke="#8a6540" stroke-width="1.6"/>';
+    }
+    s += '<path d="M-104 -66 Q0 -58 104 -66 M-104 -44 Q0 -36 104 -44" stroke="rgba(70,76,84,.85)" stroke-width="1.9" fill="none"/>';
+    // cepas retorcidas en dos filas
+    function cepa(x,y,esc,tono){
+      var c='<g transform="translate('+x+','+y+') scale('+esc+')">';
+      c+='<path d="M-4 0 Q-9 -18 -3 -32 Q2 -44 -2 -54 L7 -54 Q10 -40 6 -28 Q12 -14 7 0Z" fill="#5a3d24"/>';
+      c+='<path d="M-2 -50 Q-24 -58 -34 -44 M4 -52 Q26 -62 36 -46 M1 -54 Q0 -68 -8 -76" stroke="#5a3d24" stroke-width="6" fill="none" stroke-linecap="round"/>';
+      c+='<path d="M-3 -34 Q2 -26 -1 -12 M3 -46 Q6 -36 4 -24" stroke="#3f2a16" stroke-width="2.2" fill="none"/>';
+      c+='<circle cx="1" cy="-40" r="4.4" fill="#3f2a16"/>';
+      var hojas=[[-30,-52,1,-40],[-14,-66,1.1,-14],[4,-74,1.15,8],[22,-66,1.05,34],[34,-52,0.95,58],[-38,-40,0.85,-66],[40,-40,0.85,80],[0,-58,0.95,-4]];
+      for(var k=0;k<hojas.length;k++){
+        var h=hojas[k];
+        var col = (k+tono)%5===4 ? "#a35a38" : ((k+tono)%2 ? "#5d7a35" : "#74963f");
+        c+=hojaVid(h[0],h[1],h[2],h[3],col);
+      }
+      c+=racimo(-22,-38,1.05,"#5b2a6e")+racimo(24,-40,1,"#6e3582")+racimo(2,-46,0.92,"#4c2260");
+      return c+'</g>';
+    }
+    for(i=0;i<4;i++) s += cepa(-78+i*52,-30,0.8,i);
+    for(i=0;i<4;i++) s += cepa(-64+i*52,2,1.02,i+2);
+    s += mata(-104,4,0.8,"#5d7a35")+mata(104,5,0.75,"#4c6e3a");
+    return s;
+  }},
+  bodega: { nombre:"Bodega-cueva", cat:"riojano", w:216, h:144, dibujo:function(){
+    var s = sombra(106);
+    // cerro con estratos y hierba
+    var d='M-106 0 Q-100 -104 -34 -128 Q44 -144 88 -100 Q108 -64 106 0Z';
+    s += '<path d="'+d+'" fill="#9a7a56"/>';
+    s += '<path d="'+d+'" fill="url(#sombraLat)"/>';
+    var i; for(i=0;i<4;i++){
+      var y=-30-i*26;
+      s += '<path d="M'+(-98+i*10)+' '+y+' Q0 '+(y-20)+' '+(98-i*9)+' '+y+'" stroke="rgba(110,82,54,.55)" stroke-width="4" fill="none"/>';
+    }
+    s += '<path d="M-88 -84 Q-40 -124 34 -126 Q84 -118 98 -76 Q60 -100 0 -102 Q-58 -100 -88 -84Z" fill="#74963f" opacity=".8"/>';
+    for(i=0;i<10;i++) s += mata(-80+i*18,-100-((i*23)%13),0.45,i%2?"#5d7a35":"#8fae4e");
+    // cepas sobre el cerro
+    s += hojaVid(-58,-112,0.95,-30,"#5d7a35")+hojaVid(48,-116,1,24,"#74963f")+hojaVid(74,-98,0.85,52,"#a35a38");
+    s += racimo(-52,-100,0.95,"#5b2a6e")+racimo(56,-104,0.9,"#6e3582");
+    // boca del calado con dovelas de piedra
+    s += '<path d="M-40 0 L-40 -62 Q0 -92 40 -62 L40 0Z" fill="#241608"/>';
+    if(estado.hora!=="dia") s += '<ellipse cx="0" cy="-36" rx="30" ry="36" fill="url(#resplandorGrad)"/>';
+    // barricas dentro, entre la penumbra
+    s += '<g opacity=".92"><path d="M-30 0 Q-34 -20 -27 -38 L-7 -38 Q0 -20 -4 0Z" fill="#6e4a2f"/><path d="M-31 -11 Q-17 -7 -3 -11 M-31 -29 Q-17 -25 -3 -29" stroke="#33241a" stroke-width="3.2" fill="none"/></g>';
+    s += '<g opacity=".85"><path d="M8 0 Q4 -17 10 -32 L27 -32 Q33 -17 30 0Z" fill="#5f4227"/><path d="M7 -10 Q18 -6 30 -10 M8 -24 Q19 -20 29 -24" stroke="#2c1e12" stroke-width="3" fill="none"/></g>';
+    // arco de sillares
+    for(i=0;i<9;i++){
+      var a=Math.PI*(i/8), ax=Math.cos(a)*44, ay=-58-Math.sin(a)*30;
+      s += '<rect x="'+(ax-8).toFixed(1)+'" y="'+(ay-6).toFixed(1)+'" width="16" height="12" rx="2.4" fill="'+(i%2?"#c9b28a":"#b8a184")+'" stroke="#8a7a5e" stroke-width="1.6" transform="rotate('+(-(i*22.5-90))+' '+ax.toFixed(1)+' '+ay.toFixed(1)+')"/>';
+    }
+    s += muroPiedra(-52,-58,12,58,"#b8a184");
+    s += muroPiedra(40,-58,12,58,"#ab9878");
+    // puertas de madera abiertas
+    s += '<path d="M-40 -56 L-58 -48 L-58 0 L-40 0Z" fill="#6e4a2f"/>';
+    s += '<path d="M-40 -56 L-58 -48 L-58 0 L-40 0Z" fill="url(#patronMadera)" opacity=".6"/>';
+    s += '<path d="M40 -56 L58 -48 L58 0 L40 0Z" fill="#7a5636"/>';
+    s += '<path d="M40 -56 L58 -48 L58 0 L40 0Z" fill="url(#patronMadera)" opacity=".6"/>';
+    s += '<path d="M-56 -38 L-42 -42 M-56 -16 L-42 -18 M42 -42 L56 -38 M42 -18 L56 -16" stroke="#3a3f45" stroke-width="3"/>';
+    // escalones, tinaja y farol
+    s += '<rect x="-34" y="-6" width="68" height="6" rx="2.4" fill="#a6957a"/>';
+    s += '<rect x="-42" y="-2" width="84" height="5" rx="2.4" fill="#97866a"/>';
+    s += tinaja(-74,0,1,"#a35a38")+tinaja(78,0,0.8,"#8c4a34");
+    s += farolito(64,-52,0.9);
+    s += mata(-96,0,0.9,"#5d7a35")+mata(98,1,0.85,"#4c6e3a");
+    return s;
+  }},
+  barricas: { nombre:"Barricas", cat:"riojano", w:142, h:92, dibujo:function(){
+    function barril(x,y,esc){
+      var b='<g transform="translate('+x+','+y+') scale('+esc+')">';
+      var d='M-23 0 Q-30 -27 -21 -54 L21 -54 Q30 -27 23 0Z';
+      b+='<path d="'+d+'" fill="#9a6a3e"/>';
+      b+='<path d="'+d+'" fill="url(#sombraLat)"/>';
+      var i; for(i=-2;i<=2;i++){
+        b+='<path d="M'+(i*8.4)+' -54 Q'+(i*11)+' -27 '+(i*8.4)+' 0" stroke="#7d552f" stroke-width="2" fill="none"/>';
+      }
+      b+='<path d="M-26.4 -13 Q0 -6.4 26.4 -13 M-27.6 -41 Q0 -34.4 27.6 -41" stroke="#3f444c" stroke-width="5" fill="none"/>';
+      b+='<path d="M-26.4 -14.6 Q0 -8 26.4 -14.6 M-27.6 -42.6 Q0 -36 27.6 -42.6" stroke="#7a848e" stroke-width="1.6" fill="none"/>';
+      for(i=0;i<5;i++) b+='<circle cx="'+(-20+i*10)+'" cy="'+(-12.4+Math.abs(i-2)*-1.1)+'" r="1.6" fill="#22262c"/>';
+      b+='<ellipse cx="0" cy="-54" rx="21" ry="5.6" fill="#b3854e"/>';
+      b+='<path d="M-14 -56.4 L14 -51.8 M-7 -57.6 L7 -50.6" stroke="#8a6540" stroke-width="1.8"/>';
+      b+='<circle cx="9" cy="-30" r="3.4" fill="#5f4227"/><circle cx="9" cy="-30" r="1.6" fill="#3f2a16"/>';
+      b+='<path d="M-17 -48 Q-22 -27 -16 -6" stroke="#c79a5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>';
+      return b+'</g>';
+    }
+    var s = sombra(68);
+    s += '<rect x="-62" y="-7" width="124" height="7" rx="3" fill="#6e4a2f"/>';
+    s += barril(-40,-4,1)+barril(18,-4,1.14)+barril(-11,-56,0.94);
+    // copa de vino sobre la barrica alta
+    s += '<g transform="translate(-11,-112)"><path d="M-7 -14 Q-7 -2 0 -1.4 Q7 -2 7 -14Z" fill="rgba(220,235,242,.4)" stroke="#c9d4da" stroke-width="1.4"/><path d="M-6.2 -9.6 Q0 -7.6 6.2 -9.6 Q5.4 -3 0 -2.6 Q-5.4 -3 -6.2 -9.6Z" fill="#7a1f33"/><path d="M0 -1.4 L0 6 M-5 7.4 L5 7.4" stroke="#c9d4da" stroke-width="1.8" stroke-linecap="round"/></g>';
+    s += racimo(52,-8,1.1,"#5b2a6e");
+    s += hojaVid(44,-20,0.9,36,"#5d7a35");
+    return s;
+  }},
+  guardavinas: { nombre:"Guardaviñas", cat:"riojano", w:122, h:112, dibujo:function(){
+    var s = sombra(60);
+    var d='M-54 0 L-44 -76 Q0 -100 44 -76 L54 0Z';
+    s += '<path d="'+d+'" fill="#b3a184"/>';
+    s += textura(d,"patronPiedra",0.7);
+    s += '<path d="'+d+'" fill="url(#sombraLat)"/>';
+    // hiladas marcadas
+    var i; for(i=0;i<4;i++){
+      var y=-18-i*19, ancho=52-i*4.4;
+      s += '<path d="M'+(-ancho)+' '+y+' Q0 '+(y-9)+' '+ancho+' '+y+'" stroke="rgba(110,94,70,.65)" stroke-width="2.6" fill="none"/>';
+    }
+    // hierba y cepa en la cúpula
+    s += '<path d="M-38 -82 Q0 -100 38 -82 Q18 -90 0 -89 Q-20 -90 -38 -82Z" fill="#74963f"/>';
+    for(i=0;i<6;i++) s += mata(-30+i*12,-88-((i*19)%8),0.55,i%2?"#5d7a35":"#8fae4e");
+    s += hojaVid(-24,-92,0.85,-34,"#5d7a35")+hojaVid(26,-90,0.8,40,"#a35a38");
+    // puerta baja con dintel y luz interior
+    s += '<path d="M-16 0 L-16 -44 Q0 -56 16 -44 L16 0Z" fill="#2e1c10"/>';
+    if(estado.hora!=="dia") s += '<path d="M-16 0 L-16 -44 Q0 -56 16 -44 L16 0Z" fill="url(#resplandorGrad)" opacity=".8"/>';
+    s += puertaMadera(-15,-52,15,52,"#6e4a2f");
+    s += '<rect x="-21" y="-58" width="42" height="8" rx="3" fill="#97866a" stroke="#7a6a52" stroke-width="1.6"/>';
+    // ventanuco y herramientas
+    s += '<rect x="28" y="-62" width="13" height="17" rx="6" fill="'+colorVentana()+'" stroke="#7a6a52" stroke-width="2.4"/>';
+    if(estado.hora!=="dia") s += resplandor(34.5,-53.5,17,0.7);
+    s += '<path d="M-38 -2 L-30 -38 M-30 -38 L-22 -34" stroke="#7a5636" stroke-width="4" stroke-linecap="round"/>';
+    s += '<path d="M-24 -36 L-14 -30 L-18 -22 L-27 -28Z" fill="#9aa4ac"/>';
+    s += tinaja(42,0,0.78,"#a35a38");
+    s += racimo(-44,-6,1,"#5b2a6e");
+    s += mata(-56,0,0.85,"#5d7a35")+mata(56,1,0.8,"#4c6e3a");
+    return s;
+  }},
+  iglesia: { nombre:"Iglesia de pueblo", cat:"riojano", w:204, h:238, dibujo:function(){
+    var s = sombra(100);
+    // nave de piedra con contrafuertes
+    s += muroPiedra(-94,-92,126,92,"#d8c5a0");
+    s += '<path d="M-94 0 L-88 -58 L-78 -58 L-76 0Z" fill="#c9b28a" stroke="#a98f63" stroke-width="1.8"/>';
+    s += '<path d="M18 0 L22 -58 L32 -58 L32 0Z" fill="#c9b28a" stroke="#a98f63" stroke-width="1.8"/>';
+    s += tejadoTejas(-104,-90,146,48,"#8c4a34");
+    // torre-campanario
+    s += muroPiedra(32,-182,58,182,"#cdb691");
+    s += '<rect x="28" y="-128" width="66" height="7" fill="#a98f63"/>';
+    s += '<rect x="28" y="-74" width="66" height="7" fill="#a98f63"/>';
+    s += '<path d="M24 -180 L61 -224 L98 -180Z" fill="#7a3a2e"/>';
+    var i; for(i=0;i<6;i++) s += '<path d="M'+(34+i*11)+' -186 l5 -14" stroke="#5f2c22" stroke-width="2" opacity=".65"/>';
+    s += '<path d="M61 -224 L61 -240 M52 -233 L70 -233" stroke="#c9a227" stroke-width="3.8" stroke-linecap="round"/>';
+    s += '<circle cx="61" cy="-224" r="4" fill="#c9a227"/>';
+    // campana visible
+    s += '<path d="M44 -166 Q61 -180 78 -166 L78 -132 L44 -132Z" fill="#2e2118"/>';
+    if(estado.hora!=="dia") s += '<path d="M44 -166 Q61 -180 78 -166 L78 -132 L44 -132Z" fill="url(#resplandorGrad)" opacity=".55"/>';
+    s += '<path d="M52 -162 Q61 -168 70 -162 L73 -142 Q61 -137 49 -142Z" fill="url(#oroGrad)"/>';
+    s += '<path d="M49 -142 Q61 -137 73 -142 L74 -138 Q61 -133 48 -138Z" fill="#8a6a28"/>';
+    s += '<circle cx="61" cy="-134" r="3.2" fill="#6e541f"/>';
+    s += '<path d="M44 -166 Q61 -180 78 -166" fill="none" stroke="#a98f63" stroke-width="4"/>';
+    // reloj con marcas
+    s += '<circle cx="61" cy="-104" r="15" fill="#f4ead2" stroke="#8a6a28" stroke-width="3"/>';
+    for(i=0;i<12;i++){ var a=i*Math.PI/6;
+      s += '<path d="M'+(61+Math.cos(a)*11.4).toFixed(1)+' '+(-104+Math.sin(a)*11.4).toFixed(1)+' L'+(61+Math.cos(a)*13.4).toFixed(1)+' '+(-104+Math.sin(a)*13.4).toFixed(1)+'" stroke="#57101f" stroke-width="1.7"/>';
+    }
+    s += '<path d="M61 -104 L61 -114 M61 -104 L68 -100" stroke="#57101f" stroke-width="2.6" stroke-linecap="round"/>';
+    s += '<circle cx="61" cy="-104" r="2.2" fill="#57101f"/>';
+    // rosetón de vidrieras
+    s += resplandor(-31,-72,26,0.65);
+    s += '<circle cx="-31" cy="-72" r="15" fill="#3a4a6e" stroke="#a98f63" stroke-width="3.4"/>';
+    var coloresVid=["#8c2f3e","#c9a227","#2e6e5e","#5b2a6e"];
+    for(i=0;i<8;i++){ var va=i*Math.PI/4;
+      s += '<circle cx="'+(-31+Math.cos(va)*8.6).toFixed(1)+'" cy="'+(-72+Math.sin(va)*8.6).toFixed(1)+'" r="4.4" fill="'+coloresVid[i%4]+'" opacity=".92"/>';
+    }
+    s += '<circle cx="-31" cy="-72" r="4.6" fill="#e8c96a"/>';
+    // ventanales ojivales con luz
+    function ventanal(x){
+      var v=resplandor(x+9,-46,22,0.6);
+      v+='<path d="M'+x+' -28 L'+x+' -56 Q'+(x+9)+' -68 '+(x+18)+' -56 L'+(x+18)+' -28Z" fill="'+colorVentana()+'" stroke="#a98f63" stroke-width="2.6"/>';
+      if(estado.hora!=="dia") v+='<path d="M'+x+' -28 L'+x+' -56 Q'+(x+9)+' -68 '+(x+18)+' -56 L'+(x+18)+' -28Z" fill="url(#luzVentana)"/>';
+      v+='<path d="M'+(x+9)+' -64 L'+(x+9)+' -28 M'+x+' -44 L'+(x+18)+' -44" stroke="#8a7a5e" stroke-width="2"/>';
+      return v;
+    }
+    s += ventanal(-84)+ventanal(-4);
+    // portada con arquivoltas y escalinata
+    s += '<path d="M-52 0 L-52 -40 Q-31 -58 -10 -40 L-10 0Z" fill="#b8a184"/>';
+    s += '<path d="M-47 0 L-47 -38 Q-31 -52 -15 -38 L-15 0Z" fill="#a6957a"/>';
+    s += puertaMadera(-43,-46,24,46,"#5a3d24");
+    s += '<rect x="-58" y="-5" width="54" height="5" rx="2.2" fill="#a6957a"/>';
+    s += '<rect x="-64" y="-1.6" width="66" height="4.6" rx="2.2" fill="#97866a"/>';
+    s += farolito(-58,-34,0.85)+farolito(-4,-34,0.85);
+    // ciprés y olivo al pie
+    s += '<g transform="translate(104,0) scale(.62)">'+PIEZAS.cipres.dibujo()+'</g>';
+    s += mata(-100,0,0.9,"#5d7a35")+mata(96,1,0.8,"#4c6e3a");
+    return s;
+  }},
+  casaPiedra: { nombre:"Casa de piedra", cat:"riojano", w:174, h:152, dibujo:function(){
+    var s = sombra(88);
+    s += humo(-44,-124,0.9);
+    s += muroPiedra(-74,-96,148,96,"#c4ad85");
+    s += '<rect x="-74" y="-18" width="148" height="18" fill="#a98f63" opacity=".75"/>';
+    s += tejadoTejas(-86,-94,172,50,"#8c4a34");
+    s += '<rect x="-54" y="-130" width="17" height="32" fill="#b8a184"/><rect x="-57" y="-134" width="23" height="6" rx="2" fill="#97866a"/>';
+    // balcón corrido con geranios
+    s += '<rect x="-62" y="-52" width="124" height="6" fill="#5a3d24"/>';
+    var i; for(i=0;i<13;i++) s += '<path d="M'+(-58+i*9.6)+' -52 L'+(-58+i*9.6)+' -66" stroke="#3a3f45" stroke-width="2.2"/>';
+    s += '<rect x="-62" y="-68" width="124" height="4" rx="2" fill="#3a3f45"/>';
+    s += '<rect x="-58" y="-62" width="116" height="9" rx="3" fill="#a35a38"/>';
+    for(i=0;i<12;i++){
+      s += '<circle cx="'+(-52+i*9.4)+'" cy="-64" r="4.6" fill="#5d7a35"/>';
+      s += '<circle cx="'+(-50+i*9.4)+'" cy="-67" r="3.2" fill="'+(i%2?"#c94a5e":"#e8768a")+'"/>';
+    }
+    // ventanas con contraventanas verdes
+    s += ventana(-56,-88,23,28)+ventana(33,-88,23,28);
+    s += ventana(-56,-40,20,24)+ventana(36,-40,20,24);
+    s += '<rect x="-64" y="-90" width="7.4" height="30" rx="2" fill="#4c6e52"/><rect x="-32" y="-90" width="7.4" height="30" rx="2" fill="#4c6e52"/>';
+    s += '<rect x="25" y="-90" width="7.4" height="30" rx="2" fill="#4c6e52"/><rect x="57" y="-90" width="7.4" height="30" rx="2" fill="#4c6e52"/>';
+    // puerta con corona navideña y farol
+    s += puertaMadera(-14,-56,28,56,"#5a3d24");
+    s += '<circle cx="0" cy="-42" r="9" fill="none" stroke="#2e5e3e" stroke-width="5"/>';
+    for(i=0;i<7;i++){ var a=i*Math.PI*2/7;
+      s += '<circle cx="'+(Math.cos(a)*9).toFixed(1)+'" cy="'+(-42+Math.sin(a)*9).toFixed(1)+'" r="2.2" fill="#c94a5e"/>';
+    }
+    s += '<path d="M0 -33 l-5 7 M0 -33 l5 7" stroke="#8c2f3e" stroke-width="3.4" stroke-linecap="round"/>';
+    s += farolito(24,-40,0.85);
+    s += tinaja(-58,0,0.9,"#a35a38")+tinaja(60,0,0.72,"#8c4a34");
+    s += '<path d="M44 -2 Q52 -16 64 -14 Q60 -4 48 -1Z" fill="#5d7a35" opacity=".8"/>';
+    s += mata(-78,0,0.85,"#5d7a35")+mata(78,1,0.75,"#4c6e3a");
+    return s;
+  }},
+  puente: { nombre:"Puente sobre el Ebro", cat:"riojano", w:300, h:108, dibujo:function(){
+    var s = "";
+    // agua con corriente y reflejos
+    s += '<path d="M-162 8 Q0 -14 162 8 L162 24 Q0 2 -162 24Z" fill="url(#aguaGrad)"/>';
+    var i;
+    for(i=0;i<7;i++){
+      var y=10+i*2.6, x=-140+((i*67)%90);
+      s += '<path d="M'+x+' '+y+' q26 -4 52 0 M'+(x+96)+' '+(y+1)+' q24 -4 48 0" stroke="rgba(255,255,255,.55)" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    }
+    // reflejo de los arcos
+    for(i=0;i<3;i++){
+      var cx=-82+i*82;
+      s += '<path d="M'+(cx-28)+' 20 Q'+cx+' 6 '+(cx+28)+' 20" stroke="rgba(240,230,210,.5)" stroke-width="4" fill="none"/>';
+    }
+    // tablero y arcos de sillería
+    var td='M-152 2 Q0 -58 152 2 L152 18 Q0 -38 -152 18Z';
+    s += '<path d="'+td+'" fill="#b3a184"/>';
+    s += textura(td,"patronPiedra",0.55);
+    s += '<path d="'+td+'" fill="url(#sombraAbajo)"/>';
+    for(i=0;i<3;i++){
+      var ax=-82+i*82;
+      s += '<path d="M'+(ax-29)+' 16 Q'+ax+' -24 '+(ax+29)+' 16 L'+(ax+29)+' 22 L'+(ax-29)+' 22Z" fill="#33506e"/>';
+      s += '<path d="M'+(ax-29)+' 16 Q'+ax+' -24 '+(ax+29)+' 16" fill="none" stroke="#97866a" stroke-width="5"/>';
+      var j; for(j=0;j<7;j++){
+        var aa=Math.PI*(j/6), vx=ax+Math.cos(aa)*30, vy=14-Math.sin(aa)*34;
+        s += '<path d="M'+vx.toFixed(1)+' '+vy.toFixed(1)+' l'+(Math.cos(aa)*7).toFixed(1)+' '+(-Math.sin(aa)*7).toFixed(1)+'" stroke="#8a7a5e" stroke-width="2.2"/>';
+      }
+      s += '<path d="M'+(ax-20)+' 18 Q'+ax+' 8 '+(ax+20)+' 18" stroke="rgba(255,255,255,.6)" stroke-width="2.4" fill="none"/>';
+    }
+    // pretil con sillares y farolas
+    s += '<path d="M-152 -4 Q0 -64 152 -4" fill="none" stroke="#a6957a" stroke-width="7"/>';
+    s += '<path d="M-152 -7.4 Q0 -67.4 152 -7.4" fill="none" stroke="#c9b28a" stroke-width="2.6"/>';
+    for(i=0;i<11;i++){
+      var t=i/10, bx=-140+t*280, by=-8-Math.sin(t*Math.PI)*46;
+      s += '<rect x="'+(bx-4).toFixed(0)+'" y="'+(by-13).toFixed(0)+'" width="8" height="15" rx="2.6" fill="#97866a" stroke="#7a6a52" stroke-width="1.4"/>';
+    }
+    s += '<path d="M-146 -20 Q0 -80 146 -20" fill="none" stroke="#8a7a5e" stroke-width="4.4"/>';
+    s += farolito(-76,-52,0.95)+farolito(76,-52,0.95);
+    s += '<path d="M-76 -30 L-76 -24 M76 -30 L76 -24" stroke="#3a3f45" stroke-width="3.4"/>';
+    // juncos en las orillas
+    for(i=0;i<8;i++){
+      var jx=(i<4?-158+i*9:132+(i-4)*9);
+      s += '<path d="M'+jx+' 16 Q'+(jx+((i%3)-1)*5)+' -2 '+(jx+((i%4)-1.5)*6)+' '+(-12-(i*7)%10)+'" stroke="#5d7a35" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
+    }
+    return s;
+  }},
+  olivo: { nombre:"Olivo", cat:"riojano", w:132, h:130, dibujo:function(){
+    var s = sombra(56);
+    // tronco nudoso y retorcido
+    s += '<path d="M-9 0 Q-16 -30 -6 -52 Q-2 -62 6 -58 Q16 -48 11 -28 Q15 -12 9 0Z" fill="#7a6a52"/>';
+    s += '<path d="M-9 0 Q-16 -30 -6 -52 Q-2 -62 6 -58 Q16 -48 11 -28 Q15 -12 9 0Z" fill="url(#sombraLat)"/>';
+    s += '<path d="M-6 -48 Q2 -34 -4 -14 M7 -50 Q2 -32 7 -16 M-11 -24 Q-2 -18 10 -22" stroke="#57462f" stroke-width="2.6" fill="none"/>';
+    s += '<ellipse cx="0" cy="-34" rx="5.4" ry="8" fill="#4c3d2a"/>';
+    s += '<ellipse cx="0" cy="-34" rx="3" ry="5" fill="#33261a"/>';
+    // ramas
+    s += '<path d="M-4 -54 Q-30 -66 -44 -88 M4 -58 Q28 -72 40 -94 M0 -60 Q2 -84 -6 -100" stroke="#7a6a52" stroke-width="7" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M-4 -54 Q-30 -66 -44 -88 M4 -58 Q28 -72 40 -94" stroke="#97866a" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+    // copa plateada de hojitas
+    var copas=[[-40,-94,34,19],[40,-98,34,19],[0,-112,42,21],[-16,-84,28,15],[20,-82,28,15]];
+    var i,j;
+    for(i=0;i<copas.length;i++){
+      var c=copas[i];
+      s += '<ellipse cx="'+c[0]+'" cy="'+c[1]+'" rx="'+c[2]+'" ry="'+c[3]+'" fill="'+(i%2?"#7a8a5a":"#84965f")+'"/>';
+    }
+    for(i=0;i<70;i++){
+      var a=i*2.399, rr=0.25+((i*43)%72)/100;
+      var x=Math.cos(a)*58*rr, y=-98+Math.sin(a)*24*rr;
+      s += '<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="5.4" ry="2.2" fill="'+(i%3?"#93a56e":"#b3c18e")+'" transform="rotate('+((i*37)%70-35)+' '+x.toFixed(1)+' '+y.toFixed(1)+')"/>';
+    }
+    // aceitunas
+    for(j=0;j<14;j++){
+      var ox=-48+((j*53)%96), oy=-112+((j*31)%34);
+      s += '<ellipse cx="'+ox+'" cy="'+oy+'" rx="3.2" ry="4.2" fill="'+(j%2?"#4c5e3a":"#6e5a44")+'"/>';
+      s += '<circle cx="'+(ox-1)+'" cy="'+(oy-1.6)+'" r="1" fill="rgba(255,255,255,.7)"/>';
+    }
+    s += mata(-34,0,0.85,"#7a8a5a")+mata(36,1,0.75,"#5d7a35");
+    s += '<ellipse cx="18" cy="1" rx="8" ry="2.8" fill="#97866f"/>';
+    return s;
+  }},
+  penas: { nombre:"Peñas de la sierra", cat:"riojano", w:236, h:182, dibujo:function(){
+    var s = sombra(116,0.75);
+    var d='M-116 0 L-78 -126 L-36 -160 L6 -104 L36 -144 L84 -92 L116 0Z';
+    s += '<path d="'+d+'" fill="#a05a3e"/>';
+    s += '<path d="M-36 -160 L6 -104 L-6 0 L-62 0 L-78 -126Z" fill="#8c4c33"/>';
+    s += '<path d="M36 -144 L84 -92 L116 0 L56 0Z" fill="#b06a48"/>';
+    s += '<path d="M-78 -126 L-36 -160 L-44 -126 L-66 -112Z" fill="#c07a52"/>';
+    s += textura(d,"patronPiedra",0.28);
+    // estratos de arenisca
+    var i; for(i=0;i<6;i++){
+      var y=-24-i*22;
+      s += '<path d="M'+(-104+i*11)+' '+y+' Q0 '+(y-18)+' '+(104-i*10)+' '+y+'" stroke="'+(i%2?"rgba(122,64,40,.65)":"rgba(216,164,120,.6)")+'" stroke-width="4.4" fill="none"/>';
+    }
+    // grietas y cuevas
+    s += '<path d="M-58 -118 L-46 -78 L-56 -38 M22 -122 L14 -82 L24 -44 M70 -84 L62 -50 L72 -20" stroke="#6e3a24" stroke-width="2.8" fill="none"/>';
+    s += '<path d="M-34 -34 Q-24 -46 -13 -34 L-13 -14 L-34 -14Z" fill="#3a2415"/>';
+    s += '<path d="M58 -52 Q66 -61 74 -52 L74 -38 L58 -38Z" fill="#452a18"/>';
+    // vegetación en las repisas y pinos
+    for(i=0;i<9;i++) s += mata(-92+i*23,-16-((i*29)%58),0.72,i%2?"#5d7a35":"#74963f");
+    function pinoMini(x,y,esc){
+      return '<g transform="translate('+x+','+y+') scale('+esc+')"><path d="M0 -34 L11 -13 L5 -13 L14 2 L-14 2 L-5 -13 L-11 -13Z" fill="#2e5e3e"/><rect x="-2" y="0" width="4" height="7" fill="#6b4226"/></g>';
+    }
+    s += pinoMini(-88,-6,1.05)+pinoMini(92,-8,1.15)+pinoMini(-20,-64,0.8)+pinoMini(46,-88,0.72);
+    // cabra montés en una repisa
+    s += '<g transform="translate(-52,-96) scale(.62)"><ellipse cx="0" cy="-14" rx="17" ry="9.4" fill="#b8a88e"/><path d="M-12 -6 L-13 6 M12 -6 L13 6" stroke="#97866a" stroke-width="4" stroke-linecap="round"/><path d="M14 -20 L24 -28 L28 -20 L18 -12Z" fill="#b8a88e"/><path d="M20 -28 Q14 -38 8 -36 M25 -29 Q22 -40 15 -39" stroke="#6e5a44" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="23" cy="-23" r="1.9" fill="#241a12"/><path d="M-17 -18 Q-23 -12 -21 -6" stroke="#97866a" stroke-width="3.6" fill="none" stroke-linecap="round"/></g>';
+    // buitre planeando
+    s += '<path d="M-96 -158 Q-84 -166 -74 -159 Q-64 -166 -52 -158 Q-64 -154 -74 -157 Q-84 -154 -96 -158Z" fill="#4c3d2f" opacity=".85"/>';
+    s += mata(-104,0,0.95,"#5d7a35")+mata(106,1,0.9,"#4c6e3a");
+    return s;
+  }},
+  vendimiador: { nombre:"Vendimiador", cat:"riojano", w:82, h:108, dibujo:function(){
+    return persona({tunica:"#7a4a2b",manto:"#5d6e3e",piel:"#dda26f",pelo:"#3a2a1a",barba:"#3a2a1a",tocado:"sombrero",pose:"cargar",
+      extra:'<g transform="translate(0,-27)"><path d="M-19 0 L19 0 L14 20 L-14 20Z" fill="#a97f4e"/><path d="M-17.4 7 L17.4 7 M-15.6 14 L15.6 14" stroke="#7a5636" stroke-width="2.6"/><path d="M-9 0 L-7 20 M0 0 L0 20 M9 0 L7 20" stroke="#8a6540" stroke-width="2.4"/></g>'+
+      racimo(-11,-34,1.25,"#5b2a6e")+racimo(3,-38,1.35,"#6e3582")+racimo(15,-33,1.15,"#4c2260")+
+      hojaVid(-4,-44,0.95,-18,"#74963f")+hojaVid(12,-42,0.85,30,"#a35a38")});
+  }},
+  cesto: { nombre:"Cesto de uvas", cat:"riojano", w:94, h:70, dibujo:function(){
+    var s = sombra(46);
+    // mimbre trenzado
+    var d='M-42 -38 L42 -38 L33 0 L-33 0Z';
+    s += '<path d="'+d+'" fill="#a97f4e"/>';
+    s += '<path d="'+d+'" fill="url(#sombraLat)"/>';
+    var i; for(i=0;i<4;i++){
+      var y=-30+i*9.4, ancho=40-i*2.2;
+      s += '<path d="M'+(-ancho)+' '+y+' Q0 '+(y+4.4)+' '+ancho+' '+y+'" stroke="#7a5636" stroke-width="3.2" fill="none"/>';
+    }
+    for(i=0;i<7;i++){
+      var x=-33+i*11;
+      s += '<path d="M'+x+' -38 L'+(x*0.8).toFixed(1)+' 0" stroke="#8a6540" stroke-width="3.4"/>';
+    }
+    s += '<rect x="-44" y="-42" width="88" height="7" rx="3.4" fill="#8a6540"/>';
+    s += '<path d="M-42 -38.6 L42 -38.6" stroke="#c79a5e" stroke-width="2.2"/>';
+    // uvas amontonadas con hojas
+    s += racimo(-26,-42,1.5,"#5b2a6e")+racimo(-6,-48,1.65,"#6e3582")+racimo(15,-46,1.55,"#4c2260")+racimo(31,-40,1.3,"#7a4390");
+    s += hojaVid(-16,-56,1.05,-24,"#74963f")+hojaVid(8,-60,1.1,10,"#5d7a35")+hojaVid(26,-52,0.95,44,"#a35a38");
+    // racimo caído al pie
+    s += racimo(48,-8,1.05,"#5b2a6e");
+    s += hojaVid(-48,-4,0.8,-60,"#74963f");
+    return s;
+  }}
+};
+
+/* ---------- Ambiente: cielo, fondos pintados y efectos ---------- */
+var AMBIENTES = {
+  dia:       { cielo:["#5ea9dc","#a8d4ec","#f2ecd8"], lejos:"#7d9a94", medio:"#63904f", suelo:"#7fa653", suelo2:"#5c8540", rio:"#4f96c0", silueta:"#45684c", arena:"#e6c98c", duna:"#d9b878", tinteFondo:"rgba(0,0,0,0)", tintePiezas:"rgba(0,0,0,0)", estrellas:0, estrellaBelen:.35, nube:"rgba(255,255,255,.92)", campo1:"#8fae4e", campo2:"#c9a856", campo3:"#6d9a5e" },
+  atardecer: { cielo:["#3d3a72","#b34a5e","#f4a261"], lejos:"#63506e", medio:"#55663e", suelo:"#677c3f", suelo2:"#485c2e", rio:"#c97e63", silueta:"#38334c", arena:"#c99a62", duna:"#b88954", tinteFondo:"rgba(255,138,61,.10)", tintePiezas:"rgba(255,120,50,.06)", estrellas:.45, estrellaBelen:.9, nube:"rgba(255,196,160,.75)", campo1:"#7a8a42", campo2:"#b8893e", campo3:"#5e7a44" },
+  noche:     { cielo:["#070d26","#16244a","#2c3f63"], lejos:"#26344e", medio:"#27402f", suelo:"#2d4a36", suelo2:"#1e3424", rio:"#2c4a68", silueta:"#121e2a", arena:"#6e5a44", duna:"#5f4c39", tinteFondo:"rgba(13,20,54,.30)", tintePiezas:"rgba(13,20,54,.13)", estrellas:1, estrellaBelen:1, nube:"rgba(120,140,180,.35)", campo1:"#2c4630", campo2:"#4a4630", campo3:"#27402f" }
+};
+function amb(){ return AMBIENTES[estado.hora]; }
+
+function nubesSVG(){
+  var p = amb(), s = "";
+  var nubes = [[210,96,1.15],[520,64,0.85],[880,110,1.3],[1080,58,0.75],[60,168,0.7]];
+  for(var i=0;i<nubes.length;i++){
+    var n = nubes[i];
+    s += '<g class="nube" transform="translate('+n[0]+','+n[1]+') scale('+n[2]+')" fill="'+p.nube+'" style="animation-duration:'+(70+i*23)+'s">';
+    s += '<ellipse cx="0" cy="0" rx="62" ry="17"/><ellipse cx="-34" cy="5" rx="40" ry="13"/>';
+    s += '<ellipse cx="36" cy="4" rx="44" ry="14"/><ellipse cx="-8" cy="-12" rx="38" ry="15"/>';
+    s += '<ellipse cx="0" cy="8" rx="56" ry="11" fill="rgba(90,80,110,.18)"/>';
+    s += '</g>';
+  }
+  return s;
+}
+function pajarosSVG(){
+  if(estado.hora === "noche") return "";
+  var s = '<g stroke="rgba(40,34,52,.75)" stroke-width="2.6" fill="none" stroke-linecap="round">';
+  var pts = [[330,150],[386,128],[442,156],[760,120],[812,142]];
+  for(var i=0;i<pts.length;i++){
+    var x=pts[i][0], y=pts[i][1], e=0.8+(i%3)*0.22;
+    s += '<path d="M'+(x-11*e)+' '+y+' Q'+(x-4*e)+' '+(y-7*e)+' '+x+' '+y+' Q'+(x+4*e)+' '+(y-7*e)+' '+(x+11*e)+' '+y+'"/>';
+  }
+  return s+'</g>';
+}
+function pinosSilueta(y,n,color,esc){
+  var s="", i, x;
+  for(i=0;i<n;i++){ x = 26 + i*(1148/(n-1)) + ((i*53)%37-18);
+    var e = esc*(0.8+((i*37)%40)/100);
+    s += '<g transform="translate('+x.toFixed(0)+','+(y+((i*29)%16-8))+') scale('+e.toFixed(2)+')">';
+    s += '<path d="M0 -86 L15 -56 L7 -56 L19 -32 L8.6 -32 L22 -6 L-22 -6 L-8.6 -32 L-19 -32 L-7 -56 L-15 -56Z" fill="'+color+'"/>';
+    s += '<rect x="-2.6" y="-8" width="5.2" height="9" fill="'+color+'"/></g>';
+  }
+  return s;
+}
+function arboleda(y,n,color){
+  var s="", i;
+  for(i=0;i<n;i++){
+    var x=40+i*(1120/(n-1))+((i*67)%43-21), e=0.75+((i*31)%50)/100;
+    s += '<g transform="translate('+x.toFixed(0)+','+(y+((i*23)%14-7))+') scale('+e.toFixed(2)+')">';
+    s += '<path d="M-3 0 Q-4 -20 0 -32 Q4 -20 3 0Z" fill="'+color+'"/>';
+    s += '<circle cx="-15" cy="-40" r="17" fill="'+color+'"/><circle cx="15" cy="-42" r="18" fill="'+color+'"/>';
+    s += '<circle cx="0" cy="-54" r="20" fill="'+color+'"/></g>';
+  }
+  return s;
+}
+/* Filas de viñedo en perspectiva sobre una ladera */
+function filasVinedo(yBase, filas, color){
+  var s = "", i, j;
+  for(i=0;i<filas;i++){
+    var y = yBase + i*17;
+    s += '<path d="M-20 '+y+' Q320 '+(y-36)+' 640 '+(y-10)+' Q960 '+(y+14)+' 1220 '+(y-24)+'" stroke="'+color+'" stroke-width="4.6" fill="none" opacity=".55"/>';
+    for(j=0;j<15;j++){
+      var t=j/14, x=-10+t*1220;
+      var yy=y-Math.sin(t*Math.PI)*22+((j*29)%7)-3;
+      s += '<circle cx="'+x.toFixed(0)+'" cy="'+yy.toFixed(0)+'" r="'+(4.6+i*0.8)+'" fill="'+color+'" opacity=".8"/>';
+    }
+  }
+  return s;
+}
+/* Parcelas de colores del valle */
+function parcelas(y){
+  var p = amb(), s = "";
+  s += '<path d="M0 '+y+' Q220 '+(y-24)+' 440 '+(y-12)+' L400 675 L0 675Z" fill="'+p.campo1+'" opacity=".85"/>';
+  s += '<path d="M440 '+(y-12)+' Q680 '+(y-4)+' 900 '+(y-10)+' L880 675 L400 675Z" fill="'+p.campo2+'" opacity=".7"/>';
+  s += '<path d="M900 '+(y-10)+' Q1060 '+(y-18)+' 1200 '+(y-26)+' L1200 675 L880 675Z" fill="'+p.campo3+'" opacity=".85"/>';
+  var i; for(i=0;i<6;i++){
+    s += '<path d="M'+(30+i*62)+' '+(y+18+i*3)+' L'+(8+i*58)+' 675" stroke="rgba(52,66,36,.4)" stroke-width="3.4"/>';
+    s += '<path d="M'+(930+i*44)+' '+(y+10)+' L'+(910+i*48)+' 675" stroke="rgba(52,66,36,.38)" stroke-width="3.2"/>';
+  }
+  return s;
+}
+/* El río con corriente, brillos y reflejo del cielo */
+function rioSVG(y){
+  var p = amb(), s = "";
+  s += '<path d="M-20 '+(y+18)+' Q260 '+(y-12)+' 560 '+(y+8)+' Q900 '+(y+30)+' 1220 '+(y+2)+' L1220 690 L-20 690Z" fill="'+p.rio+'"/>';
+  s += '<path d="M-20 '+(y+18)+' Q260 '+(y-12)+' 560 '+(y+8)+' Q900 '+(y+30)+' 1220 '+(y+2)+' L1220 '+(y+22)+' Q880 '+(y+48)+' 540 '+(y+28)+' Q240 '+(y+10)+' -20 '+(y+38)+'Z" fill="rgba(255,255,255,.16)"/>';
+  var i; for(i=0;i<16;i++){
+    var x=30+((i*173)%1120), yy=y+16+((i*37)%34);
+    s += '<path class="brillo-agua" d="M'+x+' '+yy+' q'+(26+(i*13)%30)+' -4 '+(52+(i*17)%44)+' 0" stroke="rgba(255,255,255,.6)" stroke-width="2.6" fill="none" stroke-linecap="round" style="animation-delay:'+(i*0.43).toFixed(2)+'s"/>';
+  }
+  if(estado.hora === "atardecer")
+    s += '<path d="M150 '+(y+6)+' L262 '+(y+2)+' L300 690 L110 690Z" fill="rgba(255,166,88,.34)"/>';
+  if(estado.hora === "noche")
+    s += '<path d="M84 '+(y+4)+' L176 '+(y+1)+' L204 690 L58 690Z" fill="rgba(244,234,210,.20)"/>';
+  // juncos de la orilla
+  for(i=0;i<22;i++){
+    var jx=14+i*55+((i*41)%23);
+    s += '<path d="M'+jx+' '+(y+16)+' Q'+(jx+((i%3)-1)*6)+' '+(y-2)+' '+(jx+((i%4)-1.5)*7)+' '+(y-14-(i*7)%12)+'" stroke="'+p.silueta+'" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>';
+  }
+  return s;
+}
+/* Pueblo en la loma con casas, tejados y luces */
+function puebloLejano(){
+  var p = amb(), s = "";
+  var casas = [[128,436,56,38],[196,420,46,34],[254,438,60,40],[322,424,44,32],[690,428,54,36],[756,412,44,32],[812,430,58,38],[884,418,48,33],[944,434,54,36]];
+  var i,j;
+  for(i=0;i<casas.length;i++){ var c=casas[i];
+    s += '<rect x="'+c[0]+'" y="'+(c[1]-c[3])+'" width="'+c[2]+'" height="'+c[3]+'" fill="'+p.silueta+'"/>';
+    s += '<path d="M'+(c[0]-6)+' '+(c[1]-c[3])+' L'+(c[0]+c[2]/2)+' '+(c[1]-c[3]-19)+' L'+(c[0]+c[2]+6)+' '+(c[1]-c[3])+'Z" fill="'+p.silueta+'"/>';
+    s += '<rect x="'+(c[0]+c[2]-13)+'" y="'+(c[1]-c[3]-15)+'" width="7" height="13" fill="'+p.silueta+'"/>';
+    if(estado.hora!=="dia"){
+      for(j=0;j<3;j++){
+        if((i+j)%3===0) continue;
+        s += '<rect x="'+(c[0]+8+j*(c[2]/3.2))+'" y="'+(c[1]-c[3]+11+(j%2)*11)+'" width="7" height="9" fill="#ffd97a"/>';
+      }
+    } else {
+      s += '<rect x="'+(c[0]+c[2]/2-4)+'" y="'+(c[1]-c[3]+12)+'" width="8" height="10" fill="rgba(230,240,246,.75)"/>';
+    }
+  }
+  // torre de la iglesia con campanario y reloj
+  s += '<rect x="404" y="322" width="42" height="122" fill="'+p.silueta+'"/>';
+  s += '<path d="M397 324 L425 284 L453 324Z" fill="'+p.silueta+'"/>';
+  s += '<path d="M425 284 L425 266 M417 274 L433 274" stroke="'+p.silueta+'" stroke-width="3.6" stroke-linecap="round"/>';
+  s += '<rect x="392" y="392" width="66" height="52" fill="'+p.silueta+'"/>';
+  s += '<path d="M386 394 L425 368 L464 394Z" fill="'+p.silueta+'"/>';
+  if(estado.hora!=="dia"){
+    s += '<rect x="417" y="340" width="16" height="23" rx="7" fill="#ffd97a"/>';
+    s += '<circle cx="425" cy="382" r="9" fill="#f4ead2"/>';
+    s += '<path d="M425 382 L425 375 M425 382 L430 385" stroke="#57101f" stroke-width="2"/>';
+    s += '<rect x="416" y="410" width="18" height="34" rx="8" fill="#ffd97a" opacity=".9"/>';
+  }
+  return s;
+}
+function fondoSVG(){
+  var p = amb(), s = "";
+  if(estado.fondo === "valle"){
+    // sierra lejana con nieve y sombra de ladera
+    s += '<path d="M0 398 L150 268 L300 352 L470 238 L640 342 L820 252 L990 348 L1200 264 L1200 675 L0 675Z" fill="'+p.lejos+'"/>';
+    s += '<path d="M470 238 L640 342 L560 352 L470 300Z" fill="rgba(30,40,60,.22)"/>';
+    s += '<path d="M820 252 L990 348 L916 356 L820 306Z" fill="rgba(30,40,60,.2)"/>';
+    s += '<path d="M470 238 L516 276 L488 288 L462 266 L436 284Z" fill="#f0ead8" opacity=".92"/>';
+    s += '<path d="M820 252 L860 286 L834 295 L812 276 L790 292Z" fill="#f0ead8" opacity=".88"/>';
+    s += '<path d="M150 268 L186 300 L162 308 L144 292 L126 306Z" fill="#f0ead8" opacity=".8"/>';
+    // lomas con viñedo y arboleda
+    s += '<path d="M0 458 Q300 388 620 438 Q940 486 1200 422 L1200 675 L0 675Z" fill="'+p.medio+'"/>';
+    s += filasVinedo(446,4,estado.hora==="noche"?"#1e3424":"#3f6128");
+    s += arboleda(486,9,p.silueta);
+    s += '<path d="M0 544 Q340 498 700 530 Q1010 556 1200 524 L1200 675 L0 675Z" fill="'+p.suelo+'"/>';
+    s += parcelas(560);
+    s += '<path d="M0 618 Q300 584 620 608 Q940 632 1200 604 L1200 675 L0 675Z" fill="'+p.suelo2+'" opacity=".88"/>';
+    s += rioSVG(628);
+  } else if(estado.fondo === "sierra"){
+    s += '<path d="M0 436 L120 240 L240 364 L390 190 L540 354 L690 220 L850 374 L1000 250 L1200 404 L1200 675 L0 675Z" fill="'+p.lejos+'"/>';
+    s += '<path d="M390 190 L540 354 L452 362 L390 292Z" fill="rgba(30,40,60,.24)"/>';
+    s += '<path d="M690 220 L850 374 L762 380 L690 312Z" fill="rgba(30,40,60,.22)"/>';
+    s += '<path d="M390 190 L440 242 L404 257 L378 231 L348 252Z" fill="#f4f0e2"/>';
+    s += '<path d="M690 220 L732 266 L700 279 L678 255 L650 274Z" fill="#f4f0e2"/>';
+    s += '<path d="M120 240 L158 284 L128 295 L108 271 L84 290Z" fill="#f4f0e2" opacity=".92"/>';
+    s += '<path d="M1000 250 L1036 290 L1008 299 L990 280 L968 294Z" fill="#f4f0e2" opacity=".85"/>';
+    // peñas rojizas de Cameros
+    s += '<path d="M0 500 L90 428 L170 478 L250 420 L330 486 L330 675 L0 675Z" fill="'+(estado.hora==="noche"?"#3a2c34":"#96604a")+'" opacity=".9"/>';
+    s += '<path d="M1200 492 L1110 420 L1030 472 L956 416 L880 482 L880 675 L1200 675Z" fill="'+(estado.hora==="noche"?"#342830":"#8a563e")+'" opacity=".9"/>';
+    var i; for(i=0;i<4;i++){
+      s += '<path d="M6 '+(478-i*17)+' Q160 '+(452-i*20)+' 324 '+(472-i*15)+'" stroke="rgba(90,48,30,.55)" stroke-width="4" fill="none"/>';
+      s += '<path d="M886 '+(468-i*16)+' Q1040 '+(444-i*19)+' 1194 '+(464-i*15)+'" stroke="rgba(80,42,26,.55)" stroke-width="4" fill="none"/>';
+    }
+    s += '<path d="M0 492 Q320 424 660 470 Q960 508 1200 456 L1200 675 L0 675Z" fill="'+p.medio+'" opacity=".94"/>';
+    s += pinosSilueta(498,15,p.silueta,1.05);
+    s += '<path d="M0 556 Q360 510 720 542 Q1020 566 1200 536 L1200 675 L0 675Z" fill="'+p.suelo+'"/>';
+    s += '<path d="M0 624 Q340 592 700 614 Q1000 632 1200 608 L1200 675 L0 675Z" fill="'+p.suelo2+'"/>';
+    s += pinosSilueta(582,9,p.silueta,.8);
+    // arroyo entre pinos
+    s += '<path d="M560 520 Q590 566 566 612 Q552 644 574 675" stroke="'+p.rio+'" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/>';
+    s += '<path d="M560 520 Q590 566 566 612" stroke="rgba(255,255,255,.55)" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+  } else if(estado.fondo === "pueblo"){
+    s += '<path d="M0 404 L200 292 L420 372 L640 282 L880 370 L1060 300 L1200 366 L1200 675 L0 675Z" fill="'+p.lejos+'"/>';
+    s += '<path d="M640 282 L880 370 L792 378 L640 330Z" fill="rgba(30,40,60,.2)"/>';
+    s += '<path d="M0 482 Q260 404 560 440 Q900 478 1200 426 L1200 675 L0 675Z" fill="'+p.medio+'"/>';
+    s += puebloLejano();
+    s += arboleda(492,7,p.silueta);
+    s += '<path d="M0 544 Q340 500 700 530 Q1010 554 1200 524 L1200 675 L0 675Z" fill="'+p.suelo+'"/>';
+    s += parcelas(562);
+    s += filasVinedo(520,3,estado.hora==="noche"?"#1e3424":"#3f6128");
+    // camino que baja del pueblo
+    s += '<path d="M438 448 Q520 520 500 592 Q492 638 528 675 L584 675 Q548 620 560 560 Q572 496 486 444Z" fill="'+(estado.hora==="noche"?"#4a4034":"#d9c49c")+'" opacity=".9"/>';
+    s += '<path d="M0 620 Q340 590 700 612 Q1000 630 1200 606 L1200 675 L0 675Z" fill="'+p.suelo2+'" opacity=".9"/>';
+  } else { // judea
+    s += '<path d="M0 424 L180 306 L360 396 L560 296 L760 394 L960 312 L1200 406 L1200 675 L0 675Z" fill="'+p.lejos+'"/>';
+    s += '<path d="M560 296 L760 394 L676 400 L560 348Z" fill="rgba(70,48,30,.22)"/>';
+    // aldea de casas cúbicas con cúpulas
+    var casas=[[150,442],[214,428],[282,446],[880,436],[946,422],[1012,442]];
+    var i;
+    for(i=0;i<casas.length;i++){ var c=casas[i];
+      s += '<rect x="'+c[0]+'" y="'+(c[1]-34)+'" width="54" height="34" fill="'+p.silueta+'"/>';
+      s += '<path d="M'+(c[0]+8)+' '+(c[1]-34)+' Q'+(c[0]+27)+' '+(c[1]-56)+' '+(c[0]+46)+' '+(c[1]-34)+'Z" fill="'+p.silueta+'"/>';
+      if(estado.hora!=="dia") s += '<rect x="'+(c[0]+22)+'" y="'+(c[1]-24)+'" width="9" height="12" rx="4" fill="#ffd97a"/>';
+    }
+    s += '<path d="M0 496 Q300 422 640 468 Q960 508 1200 454 L1200 675 L0 675Z" fill="'+p.duna+'"/>';
+    s += '<path d="M0 496 Q300 422 640 468" fill="none" stroke="rgba(255,244,214,.55)" stroke-width="4.4"/>';
+    s += '<path d="M120 522 Q360 478 640 504 M640 504 Q920 528 1120 492" stroke="rgba(140,104,62,.45)" stroke-width="3.6" fill="none"/>';
+    // palmeras y cipreses lejanos
+    var px=[96,1104,1018,180];
+    for(i=0;i<px.length;i++){
+      s += '<g transform="translate('+px[i]+',486) scale('+(i===1?1.05:0.8)+')" opacity=".9">';
+      s += '<path d="M-3 0 Q1 -46 9 -84 L15 -82 Q8 -42 5 0Z" fill="'+p.silueta+'"/>';
+      var j; for(j=0;j<7;j++){ var a=(-168+j*28)*Math.PI/180;
+        s += '<path d="M12 -84 Q'+(12+Math.cos(a)*26).toFixed(0)+' '+(-84+Math.sin(a)*26-9).toFixed(0)+' '+(12+Math.cos(a)*44).toFixed(0)+' '+(-84+Math.sin(a)*22+16).toFixed(0)+'" stroke="'+p.silueta+'" stroke-width="5.6" fill="none" stroke-linecap="round"/>';
+      }
+      s += '</g>';
+    }
+    s += '<path d="M0 558 Q360 514 720 546 Q1020 570 1200 540 L1200 675 L0 675Z" fill="'+p.arena+'"/>';
+    s += '<path d="M60 586 Q320 556 620 576 M700 590 Q940 606 1140 582" stroke="rgba(140,104,62,.4)" stroke-width="3.4" fill="none"/>';
+    // sendero de arena y piedras
+    s += '<path d="M520 675 Q560 612 620 572 Q680 534 760 522 L790 538 Q706 556 652 600 Q606 640 592 675Z" fill="rgba(255,244,214,.4)"/>';
+    s += '<path d="M0 628 Q340 598 700 618 Q1000 634 1200 612 L1200 675 L0 675Z" fill="'+p.duna+'"/>';
+    for(i=0;i<12;i++) s += '<ellipse cx="'+(50+((i*197)%1100))+'" cy="'+(596+((i*41)%58))+'" rx="'+(7+(i*13)%12)+'" ry="'+(3+(i*7)%4)+'" fill="rgba(120,92,58,.5)"/>';
+  }
+  return s;
+}
+/* Primer plano: hierba, piedras y flores que dan profundidad */
+function primerPlanoSVG(){
+  var p = amb(), s = '<g pointer-events="none">';
+  var i;
+  for(i=0;i<34;i++){
+    var x=8+i*36+((i*47)%21), alto=16+((i*29)%20);
+    s += '<path d="M'+x+' 678 Q'+(x-5)+' '+(678-alto*0.6)+' '+(x-9)+' '+(678-alto)+' M'+(x+6)+' 678 Q'+(x+7)+' '+(678-alto*0.66)+' '+(x+13)+' '+(678-alto*0.9)+' M'+(x+3)+' 678 L'+(x+3)+' '+(678-alto*1.05)+'" stroke="'+p.silueta+'" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".82"/>';
+  }
+  for(i=0;i<9;i++){
+    var px=40+((i*263)%1120);
+    s += '<ellipse cx="'+px+'" cy="670" rx="'+(13+(i*17)%16)+'" ry="'+(5+(i*7)%4)+'" fill="'+p.silueta+'" opacity=".55"/>';
+  }
+  if(estado.hora === "dia"){
+    for(i=0;i<16;i++){
+      var fx=26+((i*149)%1148), fy=652+((i*31)%18);
+      s += '<circle cx="'+fx+'" cy="'+fy+'" r="3" fill="'+(i%3?"#f4ead2":"#e8c96a")+'" opacity=".9"/>';
+    }
+  }
+  return s+'</g>';
+}
+
+function cieloSVG(){
+  var p = amb(), s = "";
+  s += '<g opacity="'+p.estrellas+'">';
+  var semilla = 7, i;
+  function azar(){ semilla = (semilla*16807) % 2147483647; return semilla/2147483647; }
+  for(i=0;i<130;i++){
+    var x=(azar()*1180+10).toFixed(0), y=(azar()*340+10).toFixed(0), r=(azar()*1.7+0.7).toFixed(1);
+    s += '<circle class="estrella-cielo" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff6dc" style="animation-delay:'+(azar()*3.4).toFixed(1)+'s"/>';
+    if(i%17===0) s += '<path d="M'+(x-6)+' '+y+' L'+(+x+6)+' '+y+' M'+x+' '+(y-6)+' L'+x+' '+(+y+6)+'" stroke="#fff6dc" stroke-width="1.1" opacity=".55"/>';
+  }
+  s += '</g>';
+  if(estado.hora === "dia"){
+    s += '<circle cx="132" cy="102" r="86" fill="url(#resplandorGrad)" opacity=".8"/>';
+    s += '<circle cx="132" cy="102" r="40" fill="#ffd94e"/>';
+    s += '<circle cx="132" cy="102" r="40" fill="url(#volumen)"/>';
+    for(i=0;i<12;i++){ var a=i*Math.PI/6;
+      s += '<path d="M'+(132+Math.cos(a)*50).toFixed(0)+' '+(102+Math.sin(a)*50).toFixed(0)+' L'+(132+Math.cos(a)*64).toFixed(0)+' '+(102+Math.sin(a)*64).toFixed(0)+'" stroke="#ffd94e" stroke-width="4.4" stroke-linecap="round" opacity=".8"/>';
+    }
+  } else if(estado.hora === "atardecer"){
+    s += '<circle cx="208" cy="330" r="150" fill="url(#resplandorGrad)"/>';
+    s += '<circle cx="208" cy="330" r="54" fill="#ff9a4e"/>';
+    s += '<circle cx="208" cy="330" r="54" fill="url(#volumen)"/>';
+    s += '<path d="M110 318 Q208 302 306 318 M128 342 Q208 330 288 342" stroke="rgba(255,214,170,.55)" stroke-width="5" fill="none" stroke-linecap="round"/>';
+  } else {
+    s += '<circle cx="128" cy="102" r="74" fill="url(#resplandorGrad)" opacity=".55"/>';
+    s += '<circle cx="128" cy="102" r="35" fill="#f4ead2"/>';
+    s += '<circle cx="114" cy="90" r="6.4" fill="#ddd2b8"/><circle cx="140" cy="114" r="4.8" fill="#ddd2b8"/><circle cx="122" cy="120" r="3.6" fill="#e4dac2"/>';
+    s += '<circle cx="147" cy="91" r="30" fill="'+p.cielo[0]+'" opacity=".92"/>';
+  }
+  s += nubesSVG();
+  s += pajarosSVG();
+  return s;
+}
+function estrellaBelenSVG(){
+  if(!estado.estrella) return "";
+  var op = amb().estrellaBelen;
+  var s = '<g class="estrella-belen" opacity="'+op+'">';
+  s += '<polygon points="952,108 600,470 700,478" fill="#ffe9a3" opacity=".13"/>';
+  s += '<polygon points="952,108 640,478 672,482" fill="#ffe9a3" opacity=".12"/>';
+  s += '<circle cx="952" cy="108" r="72" fill="url(#resplandorGrad)"/>';
+  s += '<path d="M952 30 L964 94 L1032 108 L964 122 L952 194 L940 122 L872 108 L940 94Z" fill="#ffe9a3"/>';
+  s += '<path d="M952 58 L959 100 L1002 108 L959 116 L952 162 L945 116 L902 108 L945 100Z" fill="#fff3cf"/>';
+  s += '<circle cx="952" cy="108" r="11" fill="#fffbe9"/>';
+  var i; for(i=0;i<8;i++){ var a=i*Math.PI/4+0.4;
+    s += '<circle cx="'+(952+Math.cos(a)*(58+(i%3)*17)).toFixed(0)+'" cy="'+(108+Math.sin(a)*(58+(i%3)*17)).toFixed(0)+'" r="2.6" fill="#ffe9a3" opacity=".85"/>';
+  }
+  s += '</g>';
+  return s;
+}
+function lucesSVG(){
+  if(!estado.luces) return "";
+  var colores=["#e8546a","#ffc94e","#6ab86a","#5e9ec4","#e88ac0"], s="", fila, i;
+  for(fila=0;fila<2;fila++){
+    var y0 = 24 + fila*56, caida = 68 + fila*10;
+    s += '<path d="M-10 '+y0+' Q300 '+(y0+caida)+' 600 '+y0+' Q900 '+(y0+caida)+' 1210 '+y0+'" fill="none" stroke="rgba(30,18,10,.8)" stroke-width="2.6"/>';
+    for(i=0;i<19;i++){
+      var t=i/18, x=-10+t*1220;
+      var seg = t<.5 ? t*2 : (t-.5)*2;
+      var y = y0 + Math.sin(seg*Math.PI)*caida*0.52;
+      var c = colores[(i+fila*2)%colores.length];
+      s += '<path d="M'+x.toFixed(0)+' '+y.toFixed(0)+' l0 6" stroke="rgba(30,18,10,.8)" stroke-width="2.2"/>';
+      s += '<circle cx="'+x.toFixed(0)+'" cy="'+(y+13).toFixed(0)+'" r="13" fill="'+c+'" opacity=".28"/>';
+      s += '<ellipse cx="'+x.toFixed(0)+'" cy="'+(y+13).toFixed(0)+'" rx="5.6" ry="7" fill="'+c+'"/>';
+      s += '<circle cx="'+(x-1.8).toFixed(0)+'" cy="'+(y+10).toFixed(0)+'" r="1.7" fill="rgba(255,255,255,.85)"/>';
+    }
+  }
+  return s;
+}
+function nieblaSVG(){
+  if(estado.niebla<=0) return "";
+  var op = (estado.niebla/100*0.85).toFixed(2);
+  var bancos=[[300,500,340,30,""],[830,536,400,38,"lento"],[520,584,450,42,""],[1030,606,350,36,"lento"],[170,622,380,38,""],[660,458,320,25,"lento"],[420,648,520,34,"lento"]];
+  var s='<g opacity="'+op+'" filter="url(#difuminado)">';
+  for(var i=0;i<bancos.length;i++){ var b=bancos[i];
+    s += '<ellipse class="niebla-banco '+b[4]+'" cx="'+b[0]+'" cy="'+b[1]+'" rx="'+b[2]+'" ry="'+b[3]+'" fill="#f4f2ea"/>';
+    s += '<ellipse class="niebla-banco '+b[4]+'" cx="'+(b[0]+90)+'" cy="'+(b[1]-13)+'" rx="'+(b[2]*0.55)+'" ry="'+(b[3]*0.72)+'" fill="#ffffff"/>';
+  }
+  return s+'</g>';
+}
+function nieveSVG(){
+  if(!estado.nieve) return "";
+  var semilla=31, s="<g>";
+  function azar(){ semilla=(semilla*16807)%2147483647; return semilla/2147483647; }
+  for(var i=0;i<130;i++){
+    var x=(azar()*1200).toFixed(0), r=(azar()*2.4+1.4).toFixed(1);
+    var dur=(azar()*7+6).toFixed(1), del=(-azar()*12).toFixed(1);
+    s += '<circle class="copo" cx="'+x+'" cy="-14" r="'+r+'" fill="#ffffff" opacity=".92" style="animation-duration:'+dur+'s;animation-delay:'+del+'s"/>';
+  }
+  // manto de nieve sobre el suelo
+  s += '<path d="M0 640 Q300 612 620 634 Q940 654 1200 630 L1200 675 L0 675Z" fill="rgba(248,250,252,.5)"/>';
+  return s+"</g>";
+}
+
+/* ---------- Construcción de la escena ---------- */
+svg.innerHTML =
+  '<defs>'+
+    '<linearGradient id="cieloGrad" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop id="cielo0" offset="0"/><stop id="cielo1" offset=".55"/><stop id="cielo2" offset="1"/>'+
+    '</linearGradient>'+
+    '<radialGradient id="vineta" cx=".5" cy=".46" r=".78">'+
+      '<stop offset=".6" stop-color="rgba(30,8,14,0)"/><stop offset="1" stop-color="rgba(30,8,14,.34)"/>'+
+    '</radialGradient>'+
+    '<radialGradient id="sombraGrad" cx=".5" cy=".5" r=".5">'+
+      '<stop offset="0" stop-color="rgba(34,20,10,.5)"/><stop offset=".62" stop-color="rgba(34,20,10,.3)"/><stop offset="1" stop-color="rgba(34,20,10,0)"/>'+
+    '</radialGradient>'+
+    '<radialGradient id="volumen" cx=".36" cy=".3" r=".85">'+
+      '<stop offset="0" stop-color="rgba(255,250,235,.34)"/><stop offset=".48" stop-color="rgba(255,250,235,0)"/><stop offset="1" stop-color="rgba(40,22,12,.26)"/>'+
+    '</radialGradient>'+
+    '<linearGradient id="luzLat" x1="0" y1="0" x2="1" y2="0">'+
+      '<stop offset="0" stop-color="rgba(255,246,220,.30)"/><stop offset=".42" stop-color="rgba(255,246,220,0)"/>'+
+    '</linearGradient>'+
+    '<linearGradient id="sombraLat" x1="0" y1="0" x2="1" y2="0">'+
+      '<stop offset=".55" stop-color="rgba(38,22,12,0)"/><stop offset="1" stop-color="rgba(38,22,12,.34)"/>'+
+    '</linearGradient>'+
+    '<linearGradient id="sombraAbajo" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset=".45" stop-color="rgba(38,22,12,0)"/><stop offset="1" stop-color="rgba(38,22,12,.34)"/>'+
+    '</linearGradient>'+
+    '<radialGradient id="resplandorGrad" cx=".5" cy=".5" r=".5">'+
+      '<stop offset="0" stop-color="rgba(255,205,110,.85)"/><stop offset=".45" stop-color="rgba(255,178,84,.38)"/><stop offset="1" stop-color="rgba(255,178,84,0)"/>'+
+    '</radialGradient>'+
+    '<radialGradient id="luzVentana" cx=".5" cy=".42" r=".75">'+
+      '<stop offset="0" stop-color="rgba(255,240,190,.95)"/><stop offset="1" stop-color="rgba(255,176,78,.55)"/>'+
+    '</radialGradient>'+
+    '<radialGradient id="interiorGrad" cx=".5" cy=".58" r=".72">'+
+      '<stop offset="0" stop-color="rgba(255,190,100,.5)"/><stop offset=".62" stop-color="rgba(160,96,48,.28)"/><stop offset="1" stop-color="rgba(40,22,10,.55)"/>'+
+    '</radialGradient>'+
+    '<linearGradient id="oroGrad" x1="0" y1="0" x2="1" y2="1">'+
+      '<stop offset="0" stop-color="#f2d98c"/><stop offset=".5" stop-color="#c9a227"/><stop offset="1" stop-color="#9a7414"/>'+
+    '</linearGradient>'+
+    '<linearGradient id="plataGrad" x1="0" y1="0" x2="1" y2="1">'+
+      '<stop offset="0" stop-color="#e8eef2"/><stop offset=".55" stop-color="#9aa4ac"/><stop offset="1" stop-color="#6e7a82"/>'+
+    '</linearGradient>'+
+    '<linearGradient id="cuernoGrad" x1="0" y1="1" x2="1" y2="0">'+
+      '<stop offset="0" stop-color="#c9b896"/><stop offset="1" stop-color="#f0e6d2"/>'+
+    '</linearGradient>'+
+    '<linearGradient id="aguaGrad" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="#7ab2d4"/><stop offset="1" stop-color="#33617f"/>'+
+    '</linearGradient>'+
+    '<pattern id="patronPiedra" width="46" height="30" patternUnits="userSpaceOnUse">'+
+      '<path d="M0 1 L20 1 L22 14 L2 15 L0 8Z M24 1 L46 0 L45 13 L25 14Z M-2 17 L14 16 L16 30 L0 30Z M18 16 L38 15 L40 29 L19 30Z M41 16 L47 16 L47 30 L42 29Z" fill="none" stroke="rgba(74,60,42,.62)" stroke-width="2"/>'+
+      '<path d="M3 4 L17 4 M27 4 L42 3 M3 20 L12 19 M22 19 L35 18" stroke="rgba(255,250,235,.4)" stroke-width="1.8"/>'+
+    '</pattern>'+
+    '<pattern id="patronMadera" width="34" height="26" patternUnits="userSpaceOnUse">'+
+      '<path d="M-2 5 Q10 2 20 5 T36 5 M-2 13 Q12 10 22 13 T36 13 M-2 21 Q10 18 20 21 T36 21" fill="none" stroke="rgba(70,44,22,.55)" stroke-width="1.9"/>'+
+      '<ellipse cx="24" cy="9" rx="3.4" ry="2.2" fill="none" stroke="rgba(70,44,22,.6)" stroke-width="1.6"/>'+
+    '</pattern>'+
+    '<pattern id="patronPaja" width="30" height="22" patternUnits="userSpaceOnUse">'+
+      '<path d="M2 20 L10 2 M10 21 L17 3 M18 20 L25 2 M-4 14 L4 -2 M24 22 L31 6" stroke="rgba(138,106,40,.75)" stroke-width="2.2" stroke-linecap="round"/>'+
+      '<path d="M6 20 L13 4 M14 21 L21 5" stroke="rgba(255,232,160,.8)" stroke-width="1.7" stroke-linecap="round"/>'+
+    '</pattern>'+
+    '<pattern id="patronLana" width="22" height="20" patternUnits="userSpaceOnUse">'+
+      '<circle cx="6" cy="6" r="5" fill="none" stroke="rgba(150,130,96,.75)" stroke-width="2"/>'+
+      '<circle cx="17" cy="14" r="5.4" fill="none" stroke="rgba(150,130,96,.7)" stroke-width="2"/>'+
+      '<circle cx="17" cy="3" r="3.6" fill="none" stroke="rgba(255,250,235,.65)" stroke-width="1.7"/>'+
+    '</pattern>'+
+    '<pattern id="patronDamasco" width="26" height="26" patternUnits="userSpaceOnUse">'+
+      '<path d="M13 3 L20 13 L13 23 L6 13Z" fill="none" stroke="rgba(255,226,150,.55)" stroke-width="1.8"/>'+
+      '<circle cx="13" cy="13" r="2.2" fill="rgba(255,226,150,.6)"/>'+
+      '<circle cx="0" cy="0" r="1.7" fill="rgba(255,226,150,.45)"/><circle cx="26" cy="26" r="1.7" fill="rgba(255,226,150,.45)"/>'+
+    '</pattern>'+
+    '<pattern id="patronCuadros" width="20" height="20" patternUnits="userSpaceOnUse">'+
+      '<path d="M0 5 L20 5 M0 15 L20 15 M5 0 L5 20 M15 0 L15 20" stroke="rgba(60,32,20,.5)" stroke-width="2.4"/>'+
+      '<path d="M0 10 L20 10 M10 0 L10 20" stroke="rgba(240,220,190,.4)" stroke-width="1.4"/>'+
+    '</pattern>'+
+    '<pattern id="patronArena" width="34" height="24" patternUnits="userSpaceOnUse">'+
+      '<circle cx="7" cy="7" r="1.9" fill="rgba(140,104,62,.55)"/><circle cx="22" cy="15" r="1.6" fill="rgba(140,104,62,.5)"/>'+
+      '<circle cx="28" cy="5" r="1.4" fill="rgba(255,244,214,.65)"/><circle cx="13" cy="19" r="1.5" fill="rgba(255,244,214,.55)"/>'+
+    '</pattern>'+
+    '<filter id="difuminado" x="-40%" y="-160%" width="180%" height="420%"><feGaussianBlur stdDeviation="17"/></filter>'+
+  '</defs>'+
+  '<rect x="0" y="0" width="1200" height="675" fill="url(#cieloGrad)"/>'+
+  '<g id="capaCielo"></g>'+
+  '<g id="capaEstrella"></g>'+
+  '<g id="capaFondo"></g>'+
+  '<rect id="tinteFondo" x="0" y="0" width="1200" height="675" pointer-events="none"/>'+
+  '<g id="capaPiezas"></g>'+
+  '<rect id="tintePiezas" x="0" y="0" width="1200" height="675" pointer-events="none"/>'+
+  '<g id="capaPrimerPlano" pointer-events="none"></g>'+
+  '<g id="capaLuces" pointer-events="none"></g>'+
+  '<rect x="0" y="0" width="1200" height="675" fill="url(#vineta)" pointer-events="none"/>'+
+  '<g id="capaNiebla" pointer-events="none"></g>'+
+  '<g id="capaNieve" pointer-events="none"></g>'+
+  '<g id="capaSeleccion" pointer-events="none"></g>';
+
+
+function $(id){ return document.getElementById(id); }
+function transformPieza(p){
+  return "translate("+p.x+","+p.y+") rotate("+p.giro+") scale("+(p.escala*p.volteo)+","+p.escala+")";
+}
+function pintarAmbiente(){
+  var p = amb();
+  $("cielo0").setAttribute("stop-color", p.cielo[0]);
+  $("cielo1").setAttribute("stop-color", p.cielo[1]);
+  $("cielo2").setAttribute("stop-color", p.cielo[2]);
+  $("capaCielo").innerHTML = cieloSVG();
+  $("capaEstrella").innerHTML = estrellaBelenSVG();
+  $("capaFondo").innerHTML = fondoSVG();
+  $("tinteFondo").setAttribute("fill", p.tinteFondo);
+  $("tintePiezas").setAttribute("fill", p.tintePiezas);
+  $("capaPrimerPlano").innerHTML = primerPlanoSVG();
+  $("capaLuces").innerHTML = lucesSVG();
+  $("capaNiebla").innerHTML = nieblaSVG();
+  $("capaNieve").innerHTML = nieveSVG();
+}
+function pintarPiezas(){
+  var ordenadas = estado.piezas.slice().sort(function(a,b){ return a.y-b.y; });
+  var s = "";
+  for(var i=0;i<ordenadas.length;i++){ var p=ordenadas[i];
+    s += '<g class="pieza" data-id="'+p.id+'" transform="'+transformPieza(p)+'">'+PIEZAS[p.tipo].dibujo()+'</g>';
+  }
+  $("capaPiezas").innerHTML = s;
+  pintarSeleccion();
+}
+function piezaSeleccionada(){
+  for(var i=0;i<estado.piezas.length;i++) if(estado.piezas[i].id===estado.seleccionada) return estado.piezas[i];
+  return null;
+}
+function pintarSeleccion(){
+  var p = piezaSeleccionada(), capa = $("capaSeleccion");
+  if(!p || document.body.classList.contains("en-recorrido")){ capa.innerHTML=""; return; }
+  var d = PIEZAS[p.tipo];
+  capa.innerHTML = '<g transform="'+transformPieza(p)+'">'+
+    '<rect x="'+(-d.w/2-9)+'" y="'+(-d.h-9)+'" width="'+(d.w+18)+'" height="'+(d.h+18)+'" rx="12" '+
+    'fill="rgba(232,201,106,.10)" stroke="#e8c96a" stroke-width="'+(2.6/Math.abs(p.escala)).toFixed(2)+'" stroke-dasharray="9 7"/></g>';
+}
+function refrescarTransform(p){
+  var el = svg.querySelector('.pieza[data-id="'+p.id+'"]');
+  if(el) el.setAttribute("transform", transformPieza(p));
+  pintarSeleccion();
+}
+
+/* ---------- Panel de pieza seleccionada ---------- */
+function actualizarPanelSeleccion(){
+  var p = piezaSeleccionada();
+  var ids = ["btnGirarIzq","btnGirarDer","btnVoltear","btnDuplicar","btnBorrar","tamano"];
+  for(var i=0;i<ids.length;i++) $(ids[i]).disabled = !p;
+  if(p){
+    $("selNombre").textContent = PIEZAS[p.tipo].nombre;
+    $("selAyuda").textContent = "Arrástrala para colocarla. Con las flechas del teclado se mueve a pasos pequeños.";
+    $("tamano").value = Math.round(p.escala*100);
+  } else {
+    $("selNombre").textContent = "Ninguna";
+    $("selAyuda").textContent = "Toca una pieza de la escena para ajustarla aquí.";
+  }
+  pintarSeleccion();
+}
+function seleccionar(id){
+  estado.seleccionada = id;
+  actualizarPanelSeleccion();
+}
+
+/* ---------- Añadir, duplicar, retirar ---------- */
+function anadirPieza(tipo, x, y, escala, giro, volteo){
+  var p = { id: siguienteId++, tipo: tipo, x: x, y: y,
+            escala: escala||1, giro: giro||0, volteo: volteo||1 };
+  estado.piezas.push(p);
+  return p;
+}
+function anadirDesdePaleta(tipo){
+  var n = estado.piezas.length;
+  var x = 600 + ((n*67)%260) - 130;
+  var y = 560 + ((n*37)%80);
+  var grande = (tipo==="puente"||tipo==="penas"||tipo==="montana"||tipo==="vinedo");
+  var p = anadirPieza(tipo, x, y, grande?0.95:1, 0, 1);
+  pintarPiezas();
+  seleccionar(p.id);
+  var marco = $("marco").getBoundingClientRect();
+  if(marco.bottom < 80 || marco.top > window.innerHeight - 80){
+    $("marco").scrollIntoView({behavior:"smooth", block:"center"});
+  }
+  aviso(PIEZAS[tipo].nombre+" añadido: arrástralo a su sitio.");
+}
+
+/* ---------- Arrastrar piezas ---------- */
+var arrastre = null;
+function coordsSVG(ev){
+  var r = svg.getBoundingClientRect();
+  return { x:(ev.clientX-r.left)/r.width*ANCHO, y:(ev.clientY-r.top)/r.height*ALTO };
+}
+svg.addEventListener("pointerdown", function(ev){
+  if(document.body.classList.contains("en-recorrido")) return;
+  var g = ev.target.closest ? ev.target.closest(".pieza") : null;
+  if(!g){ seleccionar(null); return; }
+  var id = parseInt(g.getAttribute("data-id"),10);
+  seleccionar(id);
+  var p = piezaSeleccionada(), c = coordsSVG(ev);
+  arrastre = { id:id, dx:p.x-c.x, dy:p.y-c.y };
+  svg.setPointerCapture(ev.pointerId);
+  ev.preventDefault();
+});
+svg.addEventListener("pointermove", function(ev){
+  if(!arrastre) return;
+  var p = piezaSeleccionada();
+  if(!p || p.id!==arrastre.id) return;
+  var c = coordsSVG(ev);
+  p.x = Math.max(24, Math.min(ANCHO-24, c.x+arrastre.dx));
+  p.y = Math.max(170, Math.min(ALTO-6, c.y+arrastre.dy));
+  refrescarTransform(p);
+});
+function finArrastre(){
+  if(!arrastre) return;
+  arrastre = null;
+  pintarPiezas(); // reordena por profundidad (las de abajo, delante)
+}
+svg.addEventListener("pointerup", finArrastre);
+svg.addEventListener("pointercancel", finArrastre);
+
+document.addEventListener("keydown", function(ev){
+  var t = ev.target;
+  if(t && (t.tagName==="INPUT"||t.tagName==="TEXTAREA")) return;
+  if(document.body.classList.contains("en-recorrido")){
+    if(ev.key==="Escape") salirRecorrido();
+    if(ev.key==="ArrowRight") pasoRecorrido(1);
+    if(ev.key==="ArrowLeft") pasoRecorrido(-1);
+    return;
+  }
+  var p = piezaSeleccionada();
+  if(!p) return;
+  var paso = ev.shiftKey?20:6, usado = true;
+  if(ev.key==="ArrowLeft") p.x -= paso;
+  else if(ev.key==="ArrowRight") p.x += paso;
+  else if(ev.key==="ArrowUp") p.y -= paso;
+  else if(ev.key==="ArrowDown") p.y += paso;
+  else if(ev.key==="Delete"||ev.key==="Backspace") borrarSeleccionada();
+  else usado = false;
+  if(usado){ ev.preventDefault(); if(piezaSeleccionada()) refrescarTransform(p); }
+});
+function borrarSeleccionada(){
+  var p = piezaSeleccionada();
+  if(!p) return;
+  estado.piezas = estado.piezas.filter(function(q){ return q.id!==p.id; });
+  seleccionar(null);
+  pintarPiezas();
+  aviso(PIEZAS[p.tipo].nombre+" retirado del belén.");
+}
+
+/* ---------- Paleta ---------- */
+function pintarPaleta(cat){
+  var s = "";
+  for(var tipo in PIEZAS){
+    var d = PIEZAS[tipo];
+    if(d.cat !== cat) continue;
+    s += '<button type="button" class="pieza-btn" data-tipo="'+tipo+'" aria-label="Añadir '+d.nombre+'">'+
+      '<svg viewBox="'+(-d.w/2-6)+' '+(-d.h-6)+' '+(d.w+12)+' '+(d.h+14)+'" aria-hidden="true">'+d.dibujo()+'</svg>'+
+      '<span>'+d.nombre+'</span></button>';
+  }
+  $("rejillaPiezas").innerHTML = s;
+}
+$("rejillaPiezas").addEventListener("click", function(ev){
+  var b = ev.target.closest(".pieza-btn");
+  if(b) anadirDesdePaleta(b.getAttribute("data-tipo"));
+});
+var tabs = document.querySelectorAll(".tabs button");
+tabs.forEach(function(tab){
+  tab.addEventListener("click", function(){
+    tabs.forEach(function(t){ t.setAttribute("aria-selected","false"); });
+    tab.setAttribute("aria-selected","true");
+    pintarPaleta(tab.getAttribute("data-cat"));
+  });
+});
+
+/* ---------- Controles de ambiente ---------- */
+function sincronizarControles(){
+  document.querySelectorAll("#chipsFondo button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-fondo")===estado.fondo ? "true":"false");
+  });
+  document.querySelectorAll("#segHora button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-hora")===estado.hora ? "true":"false");
+  });
+  $("niebla").value = estado.niebla;
+  $("nieblaValor").textContent = estado.niebla+"%";
+  $("optEstrella").checked = estado.estrella;
+  $("optNieve").checked = estado.nieve;
+  $("optLuces").checked = estado.luces;
+}
+document.querySelectorAll("#chipsFondo button").forEach(function(b){
+  b.addEventListener("click", function(){
+    estado.fondo = b.getAttribute("data-fondo");
+    sincronizarControles(); pintarAmbiente();
+  });
+});
+document.querySelectorAll("#segHora button").forEach(function(b){
+  b.addEventListener("click", function(){
+    estado.hora = b.getAttribute("data-hora");
+    sincronizarControles(); pintarAmbiente(); pintarPiezas();
+    pintarPaleta(document.querySelector('.tabs button[aria-selected="true"]').getAttribute("data-cat"));
+  });
+});
+$("niebla").addEventListener("input", function(){
+  estado.niebla = parseInt(this.value,10);
+  $("nieblaValor").textContent = estado.niebla+"%";
+  $("capaNiebla").innerHTML = nieblaSVG();
+});
+$("optEstrella").addEventListener("change", function(){ estado.estrella=this.checked; $("capaEstrella").innerHTML=estrellaBelenSVG(); });
+$("optNieve").addEventListener("change", function(){ estado.nieve=this.checked; $("capaNieve").innerHTML=nieveSVG(); });
+$("optLuces").addEventListener("change", function(){ estado.luces=this.checked; $("capaLuces").innerHTML=lucesSVG(); });
+
+/* ---------- Ajustes de la pieza ---------- */
+$("tamano").addEventListener("input", function(){
+  var p = piezaSeleccionada(); if(!p) return;
+  p.escala = parseInt(this.value,10)/100;
+  refrescarTransform(p);
+});
+function girar(grados){
+  var p = piezaSeleccionada(); if(!p) return;
+  p.giro = Math.max(-60, Math.min(60, p.giro+grados));
+  refrescarTransform(p);
+}
+$("btnGirarIzq").addEventListener("click", function(){ girar(-10); });
+$("btnGirarDer").addEventListener("click", function(){ girar(10); });
+$("btnVoltear").addEventListener("click", function(){
+  var p = piezaSeleccionada(); if(!p) return;
+  p.volteo = -p.volteo; refrescarTransform(p);
+});
+$("btnDuplicar").addEventListener("click", function(){
+  var p = piezaSeleccionada(); if(!p) return;
+  var copia = anadirPieza(p.tipo, Math.min(ANCHO-40,p.x+44), Math.min(ALTO-10,p.y+20), p.escala, p.giro, p.volteo);
+  pintarPiezas(); seleccionar(copia.id);
+});
+$("btnBorrar").addEventListener("click", borrarSeleccionada);
+
+/* ---------- Presets ---------- */
+function cargarPreset(preset){
+  estado.fondo = preset.fondo; estado.hora = preset.hora; estado.niebla = preset.niebla;
+  estado.estrella = preset.estrella; estado.nieve = preset.nieve; estado.luces = preset.luces;
+  estado.piezas = []; estado.seleccionada = null;
+  preset.piezas.forEach(function(d){
+    anadirPieza(d[0], d[1], d[2], d[3]||1, d[4]||0, d[5]||1);
+  });
+  sincronizarControles(); pintarAmbiente(); pintarPiezas(); actualizarPanelSeleccion();
+  pintarPaleta(document.querySelector('.tabs button[aria-selected="true"]').getAttribute("data-cat"));
+}
+var PRESET_RIOJANO = {
+  fondo:"valle", hora:"atardecer", niebla:25, estrella:true, nieve:false, luces:false,
+  piezas:[
+    ["penas",1085,478,.82],["vinedo",205,502,1.08],["bodega",392,498,.92],
+    ["iglesia",1018,516,1.02],["casaPiedra",884,540,.82],["pino",52,512,.95],
+    ["guardavinas",96,556,.92],["portal",600,548,1.22],["angel",600,354,.95],
+    ["camello",168,566,.86],["melchor",272,592,.98],["gaspar",338,616,.95],
+    ["baltasar",404,592,.98],["pastor",452,622,.98],["oveja",392,646,.9],
+    ["oveja",512,650,.78,0,-1],["burro",738,628,.92],["buey",862,620,.95,0,-1],
+    ["vendimiador",238,622,.95],["cesto",672,654,.9],["barricas",958,640,.9],
+    ["olivo",1118,612,.95],["farol",520,618,.9],["hoguera",468,656,.8],
+    ["puente",600,650,1.0]
+  ]
+};
+var PRESET_CLASICO = {
+  fondo:"judea", hora:"noche", niebla:12, estrella:true, nieve:false, luces:true,
+  piezas:[
+    ["castillo",1035,500,.95],["casa",150,512,.95],["palmera",70,540,1],
+    ["palmera",1128,548,.92,0,-1],["cipres",262,528,.95],["montana",880,492,.8],
+    ["portal",600,550,1.25],["angel",600,352,.95],["maria",452,606,1],
+    ["jose",748,606,1],["camello",150,580,.9],["melchor",262,606,1],
+    ["gaspar",332,630,.97],["baltasar",402,606,1],["pastor",836,622,1],
+    ["oveja",900,646,.92],["oveja",786,650,.8,0,-1],["burro",520,640,.9],
+    ["buey",684,642,.92,0,-1],["pozo",962,622,.95],["hoguera",600,656,.9],
+    ["valla",330,540,.95],["rocas",1010,640,.9],["camino",600,668,1.1],
+    ["farol",470,622,.9],["pastora",700,622,.95]
+  ]
+};
+$("btnPresetRiojano").addEventListener("click", function(){
+  cargarPreset(PRESET_RIOJANO);
+  aviso("Belén riojano montado. Ahora hazlo tuyo: mueve lo que quieras.");
+});
+$("btnPresetClasico").addEventListener("click", function(){
+  cargarPreset(PRESET_CLASICO);
+  aviso("Belén clásico montado, en plena noche de Judea.");
+});
+
+/* ---------- Vaciar ---------- */
+var vaciarConfirmado = false, vaciarTimer = null;
+$("btnVaciar").addEventListener("click", function(){
+  var b = this;
+  if(!vaciarConfirmado){
+    vaciarConfirmado = true;
+    b.textContent = "¿Seguro? Toca otra vez para vaciar";
+    b.classList.add("confirmando");
+    vaciarTimer = setTimeout(function(){
+      vaciarConfirmado=false; b.textContent="Vaciar la escena"; b.classList.remove("confirmando");
+    }, 3500);
+    return;
+  }
+  clearTimeout(vaciarTimer);
+  vaciarConfirmado=false; b.textContent="Vaciar la escena"; b.classList.remove("confirmando");
+  estado.piezas=[]; seleccionar(null); pintarPiezas();
+  aviso("Escena vacía: un lienzo en blanco para tu belén.");
+});
+
+/* ---------- Foto y código para compartir la composición ---------- */
+var fotoURLActual = null;
+function svgParaFoto(){
+  var clon = svg.cloneNode(true);
+  clon.setAttribute("xmlns","http://www.w3.org/2000/svg");
+  clon.setAttribute("width","1600"); clon.setAttribute("height","900");
+  clon.setAttribute("viewBox","0 0 1200 675");
+  clon.removeAttribute("id"); clon.removeAttribute("role");
+  clon.removeAttribute("aria-label");
+  var sel = clon.querySelector("#capaSeleccion");
+  if(sel) sel.innerHTML = "";
+  /* La foto es una imagen fija, sin las animaciones de la página:
+     los copos de nieve se reparten por la escena en vez de quedarse
+     arriba del todo, donde nacen para caer. */
+  var copos = clon.querySelectorAll(".copo");
+  for(var i=0;i<copos.length;i++)
+    copos[i].setAttribute("transform","translate(0,"+(24+((i*197)%612))+")");
+  /* Red de seguridad: ningún atributo con nombre imposible en XML
+     (una comilla suelta al dibujar crearía uno y la imagen SVG
+     dejaría de cargar en Chrome) puede colarse en la foto. */
+  var todos = clon.querySelectorAll("*");
+  for(var j=0;j<todos.length;j++){
+    var attrs = todos[j].attributes;
+    for(var k=attrs.length-1;k>=0;k--){
+      if(!/^[A-Za-z_][A-Za-z0-9_.-]*$/.test(attrs[k].name))
+        todos[j].removeAttribute(attrs[k].name);
+    }
+  }
+  return new XMLSerializer().serializeToString(clon);
+}
+function dibujarCredito(ctx, ancho, alto){
+  var texto = "Belén virtual riojano · Patrocinado por Portal La Rioja";
+  ctx.save();
+  ctx.font = "600 27px Georgia, 'Times New Roman', serif";
+  var wTexto = ctx.measureText(texto).width;
+  var w = wTexto + 86, h = 54, x = ancho - w - 26, y = alto - h - 24;
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(x, y, w, h, 27);
+  else ctx.rect(x, y, w, h);
+  ctx.fillStyle = "rgba(42,6,15,.84)"; ctx.fill();
+  ctx.strokeStyle = "rgba(201,162,39,.9)"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x+34, y+h/2, 17, 0, Math.PI*2);
+  ctx.fillStyle = "#c9a227"; ctx.fill();
+  ctx.fillStyle = "#2a060f";
+  ctx.font = "700 24px Georgia, 'Times New Roman', serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("R", x+34, y+h/2+1);
+  ctx.fillStyle = "#f7efe0";
+  ctx.font = "600 27px Georgia, 'Times New Roman', serif";
+  ctx.textAlign = "left";
+  ctx.fillText(texto, x+62, y+h/2+1);
+  ctx.restore();
+}
+function entregarFoto(urlFoto){
+  if(fotoURLActual && fotoURLActual.indexOf("blob:")===0)
+    URL.revokeObjectURL(fotoURLActual);
+  fotoURLActual = urlFoto;
+  $("fotoPrevia").src = urlFoto;
+  $("enlaceFoto").href = urlFoto;
+  $("fotoLista").hidden = false;
+  var a = document.createElement("a");
+  a.href = urlFoto;
+  a.download = "mi-belen-riojano.png";
+  document.body.appendChild(a); a.click(); a.remove();
+  aviso("Foto lista: se descarga como mi-belen-riojano.png. Si no empieza sola, ábrela desde el enlace bajo el botón.");
+}
+$("btnFoto").addEventListener("click", function(){
+  var texto = svgParaFoto();
+  /* Dos vías para cargar el SVG como imagen: primero como blob y,
+     si el navegador lo impide, como data URI. */
+  var urlBlob = URL.createObjectURL(new Blob([texto],{type:"image/svg+xml;charset=utf-8"}));
+  var fuentes = [urlBlob, "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(texto)];
+  var intento = 0;
+  function probar(){
+    var img = new Image();
+    img.onload = function(){
+      var lienzo = document.createElement("canvas");
+      lienzo.width = 1600; lienzo.height = 900;
+      var ctx = lienzo.getContext("2d");
+      ctx.drawImage(img,0,0,1600,900);
+      dibujarCredito(ctx, 1600, 900);
+      URL.revokeObjectURL(urlBlob);
+      if(lienzo.toBlob){
+        lienzo.toBlob(function(blob){
+          if(blob) entregarFoto(URL.createObjectURL(blob));
+          else entregarFoto(lienzo.toDataURL("image/png"));
+        },"image/png");
+      } else {
+        entregarFoto(lienzo.toDataURL("image/png"));
+      }
+    };
+    img.onerror = function(){
+      intento++;
+      if(intento < fuentes.length){ probar(); return; }
+      URL.revokeObjectURL(urlBlob);
+      aviso("No se ha podido generar la foto. Vuelve a intentarlo en un momento.");
+    };
+    img.src = fuentes[intento];
+  }
+  probar();
+});
+function codigoDelBelen(){
+  var datos = { v:1, f:estado.fondo, h:estado.hora, n:estado.niebla,
+    e:estado.estrella?1:0, ni:estado.nieve?1:0, l:estado.luces?1:0,
+    p: estado.piezas.map(function(p){
+      return [p.tipo, Math.round(p.x), Math.round(p.y),
+              Math.round(p.escala*100)/100, p.giro, p.volteo];
+    }) };
+  return "BELEN-RIOJANO:" + btoa(unescape(encodeURIComponent(JSON.stringify(datos))));
+}
+$("btnCopiarCodigo").addEventListener("click", function(){
+  var codigo = codigoDelBelen();
+  function mostrarParaCopiar(){
+    $("textoCodigo").value = codigo;
+    abrirDialogo();
+    $("textoCodigo").select();
+    aviso("Copia el código del cuadro para guardar tu belén.");
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(codigo).then(function(){
+      aviso("Código copiado. Pégalo cuando quieras recuperar tu belén.");
+    }, mostrarParaCopiar);
+  } else mostrarParaCopiar();
+});
+function abrirDialogo(){
+  var d = $("dialogoCodigo");
+  if(d.showModal) d.showModal(); else d.setAttribute("open","");
+}
+$("btnPegarCodigo").addEventListener("click", function(){
+  $("textoCodigo").value = "";
+  abrirDialogo();
+  $("textoCodigo").focus();
+});
+$("btnCerrarCodigo").addEventListener("click", function(){ $("dialogoCodigo").close(); });
+$("btnAplicarCodigo").addEventListener("click", function(){
+  var texto = $("textoCodigo").value.trim().replace(/^BELEN-RIOJANO:/,"");
+  try{
+    var datos = JSON.parse(decodeURIComponent(escape(atob(texto))));
+    if(!datos || !Array.isArray(datos.p)) throw new Error("formato");
+    cargarPreset({
+      fondo: AMBIENTES[datos.h] && ["valle","sierra","pueblo","judea"].indexOf(datos.f)>=0 ? datos.f : "valle",
+      hora: AMBIENTES[datos.h] ? datos.h : "atardecer",
+      niebla: Math.max(0,Math.min(100,parseInt(datos.n,10)||0)),
+      estrella: !!datos.e, nieve: !!datos.ni, luces: !!datos.l,
+      piezas: datos.p.filter(function(d){ return PIEZAS[d[0]]; })
+    });
+    $("dialogoCodigo").close();
+    aviso("Belén recuperado tal cual estaba. ¡A seguir montando!");
+  }catch(e){
+    aviso("Ese código no parece de un belén. Revisa que esté completo.");
+  }
+});
+
+/* ---------- Aviso flotante ---------- */
+var avisoTimer = null;
+function aviso(mensaje){
+  var el = $("aviso");
+  el.textContent = mensaje;
+  el.classList.add("visible");
+  clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(function(){ el.classList.remove("visible"); }, 3200);
+}
+
+/* ---------- Recorrido virtual ---------- */
+var recorrido = { paradas:[], indice:0, reproduciendo:true, raf:null, timer:null, camara:{x:0,y:0,w:ANCHO,h:ALTO} };
+function buscarPieza(tipos){
+  for(var i=0;i<tipos.length;i++)
+    for(var j=0;j<estado.piezas.length;j++)
+      if(estado.piezas[j].tipo===tipos[i]) return estado.piezas[j];
+  return null;
+}
+function construirParadas(){
+  var paradas = [{
+    titulo:"Tu belén, de un vistazo",
+    texto:"Bienvenido a tu belén. Vamos a recorrerlo despacio, como quien pasea entre las figuras con las manos a la espalda.",
+    cx:600, cy:372, w:1200
+  }];
+  var portal = buscarPieza(["portal","nino","maria"]);
+  if(portal) paradas.push({
+    titulo:"El portal",
+    texto:"Aquí está el corazón del belén: el Niño en el pesebre, María y José velando, y la estrella marcando el camino.",
+    cx:portal.x, cy:portal.y-94, w:610
+  });
+  var riojana = buscarPieza(["vinedo","bodega","iglesia","guardavinas"]);
+  if(riojana){
+    var textos = {
+      vinedo:"Entre cepas riojanas: el viñedo dormido del invierno espera la poda, y el belén huele a tierra y a mosto.",
+      bodega:"La bodega-cueva, el calado excavado en la roca donde el vino duerme a temperatura constante todo el año.",
+      iglesia:"La iglesia del pueblo, con su torre y su reloj, vigila el belén como vigila cada plaza riojana.",
+      guardavinas:"El guardaviñas de piedra, refugio del viñador en los días de tormenta y de vendimia."
+    };
+    paradas.push({ titulo:"El toque riojano", texto:textos[riojana.tipo]||textos.vinedo,
+      cx:riojana.x, cy:riojana.y-60, w:600 });
+  }
+  var reyes = buscarPieza(["melchor","gaspar","baltasar","camello"]);
+  if(reyes) paradas.push({
+    titulo:"Los Reyes Magos",
+    texto:"Melchor, Gaspar y Baltasar llegan de Oriente cargados de oro, incienso y mirra… y de camino habrán probado el vino de la tierra.",
+    cx:reyes.x+70, cy:reyes.y-60, w:620
+  });
+  var pastores = buscarPieza(["pastor","pastora","oveja","hoguera"]);
+  if(pastores) paradas.push({
+    titulo:"Los pastores",
+    texto:"Los pastores, con sus ovejas y su hoguera, fueron los primeros en enterarse. En La Rioja, además, conocen cada senda de la sierra.",
+    cx:pastores.x+40, cy:pastores.y-50, w:600
+  });
+  var puente = buscarPieza(["puente","olivo","barricas"]);
+  if(puente) paradas.push({
+    titulo:"Junto al Ebro",
+    texto:"El río pasa tranquilo bajo el puente de piedra, entre olivos y barricas. La Rioja entera cabe en este belén.",
+    cx:puente.x, cy:puente.y-40, w:680
+  });
+  paradas.push({
+    titulo:"Feliz Navidad",
+    texto:"Y así queda tu belén. Vuelve cuando quieras a mover una figura, cambiar la niebla o esperar a que caiga la noche. Patrocinado por Portal La Rioja.",
+    cx:600, cy:360, w:1080
+  });
+  return paradas;
+}
+function camaraDestino(parada){
+  var w = Math.min(ANCHO, parada.w), h = w*ALTO/ANCHO;
+  var x = Math.max(0, Math.min(ANCHO-w, parada.cx-w/2));
+  var y = Math.max(0, Math.min(ALTO-h, parada.cy-h/2));
+  return {x:x,y:y,w:w,h:h};
+}
+function aplicarCamara(c){
+  svg.setAttribute("viewBox", c.x.toFixed(1)+" "+c.y.toFixed(1)+" "+c.w.toFixed(1)+" "+c.h.toFixed(1));
+  recorrido.camara = c;
+}
+function moverCamara(destino, alLlegar){
+  cancelAnimationFrame(recorrido.raf);
+  var desde = {x:recorrido.camara.x,y:recorrido.camara.y,w:recorrido.camara.w,h:recorrido.camara.h};
+  var inicio = null, duracion = 2700;
+  var reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function paso(t){
+    if(!inicio) inicio = t;
+    var k = Math.min(1,(t-inicio)/duracion);
+    var e = reducido ? 1 : (k<.5 ? 4*k*k*k : 1-Math.pow(-2*k+2,3)/2);
+    aplicarCamara({
+      x:desde.x+(destino.x-desde.x)*e, y:desde.y+(destino.y-desde.y)*e,
+      w:desde.w+(destino.w-desde.w)*e, h:desde.h+(destino.h-desde.h)*e
+    });
+    if(k<1) recorrido.raf = requestAnimationFrame(paso);
+    else if(alLlegar) alLlegar();
+  }
+  recorrido.raf = requestAnimationFrame(paso);
+}
+function mostrarParada(){
+  var parada = recorrido.paradas[recorrido.indice];
+  $("recTitulo").textContent = parada.titulo;
+  $("recTexto").textContent = parada.texto;
+  var puntos = "";
+  for(var i=0;i<recorrido.paradas.length;i++)
+    puntos += '<span class="'+(i===recorrido.indice?"activo":"")+'"></span>';
+  $("recPuntos").innerHTML = puntos;
+  $("recAnterior").disabled = recorrido.indice===0;
+  $("recSiguiente").disabled = recorrido.indice===recorrido.paradas.length-1;
+  clearTimeout(recorrido.timer);
+  moverCamara(camaraDestino(parada), function(){
+    if(recorrido.reproduciendo && recorrido.indice < recorrido.paradas.length-1){
+      recorrido.timer = setTimeout(function(){ pasoRecorrido(1); }, 4200);
+    } else if(recorrido.indice === recorrido.paradas.length-1){
+      recorrido.reproduciendo = false;
+      $("recPausa").textContent = "▶ Repetir";
+    }
+  });
+}
+function pasoRecorrido(delta){
+  var nuevo = recorrido.indice + delta;
+  if(nuevo<0 || nuevo>=recorrido.paradas.length) return;
+  recorrido.indice = nuevo;
+  mostrarParada();
+}
+function entrarRecorrido(){
+  seleccionar(null);
+  recorrido.paradas = construirParadas();
+  recorrido.indice = 0;
+  recorrido.reproduciendo = true;
+  $("recPausa").textContent = "⏸ Pausa";
+  document.body.classList.add("en-recorrido");
+  pintarSeleccion();
+  var marco = $("marco");
+  try{
+    if(marco.requestFullscreen){
+      var promesa = marco.requestFullscreen();
+      if(promesa && promesa.catch) promesa.catch(function(){});
+    }
+  }catch(e){ /* incrustado sin permiso de pantalla completa: el recorrido sigue en la página */ }
+  marco.scrollIntoView({block:"center"});
+  mostrarParada();
+}
+function salirRecorrido(){
+  clearTimeout(recorrido.timer);
+  cancelAnimationFrame(recorrido.raf);
+  document.body.classList.remove("en-recorrido");
+  aplicarCamara({x:0,y:0,w:ANCHO,h:ALTO});
+  if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+  pintarSeleccion();
+}
+$("btnRecorrido").addEventListener("click", entrarRecorrido);
+$("recSalir").addEventListener("click", salirRecorrido);
+$("recAnterior").addEventListener("click", function(){ pasoRecorrido(-1); });
+$("recSiguiente").addEventListener("click", function(){ pasoRecorrido(1); });
+$("recPausa").addEventListener("click", function(){
+  if(recorrido.indice===recorrido.paradas.length-1 && !recorrido.reproduciendo){
+    recorrido.indice = 0; recorrido.reproduciendo = true;
+    this.textContent = "⏸ Pausa"; mostrarParada(); return;
+  }
+  recorrido.reproduciendo = !recorrido.reproduciendo;
+  this.textContent = recorrido.reproduciendo ? "⏸ Pausa" : "▶ Seguir";
+  if(recorrido.reproduciendo && recorrido.indice < recorrido.paradas.length-1){
+    clearTimeout(recorrido.timer);
+    recorrido.timer = setTimeout(function(){ pasoRecorrido(1); }, 2600);
+  } else clearTimeout(recorrido.timer);
+});
+document.addEventListener("fullscreenchange", function(){
+  if(!document.fullscreenElement && document.body.classList.contains("en-recorrido")){
+    // se salió de pantalla completa con Esc: el recorrido sigue en la página
+  }
+});
+
+
+/* ---------- Música navideña ----------
+   Pieza aportada por Portal La Rioja, en assets/belen-musica.mp3 junto
+   a esta página (al subirla a otro alojamiento hay que subir también la
+   carpeta assets/). Apagada por defecto y con carga diferida: el MP3 no
+   se descarga hasta que el visitante pulsa «Activar». Dos elementos de
+   audio se relevan con un fundido cruzado al final de cada vuelta para
+   que el bucle no tenga un corte brusco, y al silenciar se conserva el
+   punto de reproducción para seguir donde iba al reactivarla.
+   La fuente va declarada en el HTML (<source> con preload="none") y
+   solo se carga la pista activa; la de relevo se precarga cuando la
+   primera ya suena. Si aun así el navegador no puede reproducirla
+   directamente (hay navegadores y marcos incrustados que bloquean la
+   carga de medios por rangos o por política de contenidos), se
+   rescata sola: se descarga el MP3 con fetch y se reproduce desde un
+   blob en memoria, sin que el visitante tenga que hacer nada. */
+var MUSICA_SRC = "assets/belen-musica.mp3";
+var MUSICA_FUNDIDO = 4; /* segundos de fundido cruzado entre vueltas */
+var musica = {
+  sonando:false, cargando:false, volumen:55,
+  pistas:[$("musicaAudioA"), $("musicaAudioB")],
+  factores:[1,0], activa:0, fundiendo:false,
+  nivel:0, nivelObjetivo:0, temporizador:null,
+  ultimoTick:0, generacion:0, preparada:false,
+  relevoPreparado:false, rescateGeneracion:-1, urlBlob:null
+};
+function volumenBaseMusica(){
+  /* Curva suave: al 55 % de serie queda como fondo agradable */
+  return Math.pow(musica.volumen/100, 1.4)*0.9;
+}
+function aplicarVolumenMusica(){
+  var base = volumenBaseMusica()*musica.nivel;
+  musica.pistas.forEach(function(pista, i){
+    pista.volume = Math.max(0, Math.min(1, base*musica.factores[i]));
+  });
+}
+function actualizarUIMusica(){
+  var activa = musica.sonando || musica.cargando;
+  var texto = activa ? "🔇 Silenciar música" : "🎵 Activar música navideña";
+  [$("btnMusica"), $("recMusica")].forEach(function(b){
+    b.textContent = texto;
+    b.setAttribute("aria-pressed", activa ? "true" : "false");
+  });
+  $("musicaEstado").innerHTML = musica.cargando
+    ? "<strong>Cargando la música…</strong> Un momento y empieza a sonar."
+    : musica.sonando
+      ? "<strong>Sonando.</strong> Música navideña en bucle, con fundido suave al repetirse. Sigue durante el recorrido; silénciala cuando quieras y al volver a activarla seguirá donde iba."
+      : "<strong>Apagada.</strong> Actívala con el botón de la escena para escuchar la música navideña del belén, en bucle con un fundido suave al repetirse. Sigue durante el recorrido.";
+}
+function prepararMusica(){
+  if(musica.preparada) return;
+  musica.preparada = true;
+  /* Solo la pista activa: cargar las dos a la vez duplica la descarga
+     y hay navegadores que se atascan con dos cargas del mismo MP3. */
+  musica.pistas[musica.activa].preload = "auto";
+  aplicarVolumenMusica();
+}
+function prepararRelevoMusica(){
+  /* Con la primera pista ya sonando, se precarga la de relevo en
+     segundo plano para que el fundido cruzado entre sin espera. */
+  if(musica.relevoPreparado || musica.urlBlob) return;
+  musica.relevoPreparado = true;
+  var relevo = musica.pistas[1 - musica.activa];
+  relevo.preload = "auto";
+  try{ relevo.load(); }catch(e){}
+}
+function rescatarMusica(generacion){
+  /* La reproducción directa ha fallado: se descarga el MP3 y se
+     reproduce desde un blob. El error del elemento y el rechazo de
+     play() suelen llegar a la vez por el mismo fallo: la generación
+     evita que el segundo aviso mate el rescate en curso. Si el blob
+     ya estaba en uso o el rescate también falla, se avisa de verdad. */
+  if(generacion === musica.rescateGeneracion) return;
+  if(musica.urlBlob || !window.fetch || !window.URL || !URL.createObjectURL){
+    if(generacion === musica.generacion) falloMusica();
+    return;
+  }
+  musica.rescateGeneracion = generacion;
+  musica.cargando = true;
+  actualizarUIMusica();
+  var posicion = 0;
+  var pistaActual = musica.pistas[musica.activa];
+  if(isFinite(pistaActual.currentTime)) posicion = pistaActual.currentTime;
+  fetch(MUSICA_SRC).then(function(respuesta){
+    if(!respuesta.ok) throw new Error("HTTP "+respuesta.status);
+    return respuesta.arrayBuffer();
+  }).then(function(datos){
+    if(!datos || datos.byteLength < 1024) throw new Error("MP3 vacío");
+    musica.urlBlob = URL.createObjectURL(new Blob([datos], {type:"audio/mpeg"}));
+    musica.fundiendo = false;
+    musica.factores[musica.activa] = 1;
+    musica.factores[1 - musica.activa] = 0;
+    musica.pistas.forEach(function(pista){
+      pista.preload = "auto";
+      pista.src = musica.urlBlob;
+    });
+    musica.relevoPreparado = true;
+    aplicarVolumenMusica();
+    if(generacion !== musica.generacion){
+      /* Se silenció mientras descargaba: queda lista para la próxima */
+      musica.cargando = false;
+      actualizarUIMusica();
+      return;
+    }
+    var pista = musica.pistas[musica.activa];
+    var arrancar = function(){
+      if(generacion !== musica.generacion) return;
+      if(posicion > 1 && isFinite(pista.duration) && posicion < pista.duration - 1){
+        try{ pista.currentTime = posicion; }catch(e){}
+      }
+      var promesa = pista.play();
+      if(promesa && promesa.then) promesa.then(function(){
+        if(generacion !== musica.generacion) return;
+        musica.cargando = false;
+        actualizarUIMusica();
+        aviso("Música navideña activada. ¡Que suene!");
+      }, function(error){
+        if(generacion !== musica.generacion) return;
+        musica.sonando = false;
+        musica.cargando = false;
+        musica.nivelObjetivo = 0;
+        actualizarUIMusica();
+        if(error && error.name === "NotAllowedError")
+          aviso("La música ya está cargada: toca otra vez «Activar música navideña» y sonará.");
+        else falloMusica();
+      });
+    };
+    if(pista.readyState >= 1) arrancar();
+    else pista.addEventListener("loadedmetadata", arrancar, {once:true});
+  }).catch(function(){
+    if(generacion === musica.generacion) falloMusica();
+  });
+}
+function completarRelevoMusica(){
+  var saliente = musica.pistas[musica.activa];
+  saliente.pause();
+  try{ saliente.currentTime = 0; }catch(e){}
+  musica.activa = 1 - musica.activa;
+  musica.factores[musica.activa] = 1;
+  musica.factores[1 - musica.activa] = 0;
+  musica.fundiendo = false;
+  aplicarVolumenMusica();
+  var entrante = musica.pistas[musica.activa];
+  if(musica.sonando && entrante.paused){
+    var promesa = entrante.play();
+    if(promesa && promesa.catch) promesa.catch(function(){ rescatarMusica(musica.generacion); });
+  }
+}
+function tickMusica(){
+  var ahora = Date.now();
+  var dt = musica.ultimoTick ? Math.min(0.5, (ahora - musica.ultimoTick)/1000) : 0.09;
+  musica.ultimoTick = ahora;
+  /* Fundido general al activar (suave) y al silenciar (más rápido) */
+  if(musica.nivel < musica.nivelObjetivo)
+    musica.nivel = Math.min(musica.nivelObjetivo, musica.nivel + dt/1.1);
+  else if(musica.nivel > musica.nivelObjetivo)
+    musica.nivel = Math.max(musica.nivelObjetivo, musica.nivel - dt/0.45);
+  var pista = musica.pistas[musica.activa];
+  var entrante = musica.pistas[1 - musica.activa];
+  if(musica.sonando && isFinite(pista.duration) && pista.duration > MUSICA_FUNDIDO*2){
+    var restante = pista.duration - pista.currentTime;
+    if(!musica.fundiendo && restante <= MUSICA_FUNDIDO && restante > 0){
+      musica.fundiendo = true;
+      try{ entrante.currentTime = Math.max(0, MUSICA_FUNDIDO - restante); }catch(e){}
+      var promesa = entrante.play();
+      if(promesa && promesa.catch) promesa.catch(function(){ /* completarRelevoMusica lo reintenta */ });
+    }
+    if(musica.fundiendo){
+      var progreso = Math.max(0, Math.min(1, 1 - restante/MUSICA_FUNDIDO));
+      musica.factores[musica.activa] = Math.cos(progreso*Math.PI/2);
+      musica.factores[1 - musica.activa] = Math.sin(progreso*Math.PI/2);
+      if(restante <= 0.05 || pista.ended) completarRelevoMusica();
+    }
+  }
+  aplicarVolumenMusica();
+  if(!musica.sonando && musica.nivel <= 0){
+    clearInterval(musica.temporizador);
+    musica.temporizador = null;
+    musica.ultimoTick = 0;
+    /* Pausa conservando currentTime: al reactivar sigue donde iba */
+    musica.pistas.forEach(function(p){ p.pause(); });
+  }
+}
+function arrancarTickMusica(){
+  if(!musica.temporizador){
+    musica.ultimoTick = 0;
+    musica.temporizador = setInterval(tickMusica, 90);
+  }
+}
+function activarMusica(){
+  prepararMusica();
+  var generacion = ++musica.generacion;
+  musica.sonando = true;
+  musica.cargando = true;
+  musica.nivelObjetivo = 1;
+  arrancarTickMusica();
+  aplicarVolumenMusica();
+  actualizarUIMusica();
+  var aReproducir = [musica.pistas[musica.activa]];
+  if(musica.fundiendo) aReproducir.push(musica.pistas[1 - musica.activa]);
+  var promesas = [];
+  aReproducir.forEach(function(pista){
+    var promesa = pista.play();
+    if(promesa && promesa.then) promesas.push(promesa);
+  });
+  var listo = function(){
+    if(generacion !== musica.generacion){
+      /* Se silenció mientras cargaba: que no arranque por su cuenta */
+      musica.pistas.forEach(function(p){ p.pause(); });
+      return;
+    }
+    musica.cargando = false;
+    actualizarUIMusica();
+    aviso("Música navideña activada. ¡Que suene!");
+    prepararRelevoMusica();
+  };
+  if(promesas.length && window.Promise)
+    Promise.all(promesas).then(listo, function(){
+      if(generacion === musica.generacion) rescatarMusica(generacion);
+    });
+  else listo();
+}
+function falloMusica(){
+  musica.generacion++;
+  musica.sonando = false;
+  musica.cargando = false;
+  musica.nivelObjetivo = 0;
+  arrancarTickMusica();
+  actualizarUIMusica();
+  aviso("El navegador no ha podido reproducir la música. Comprueba tu conexión y toca otra vez «Activar música navideña».");
+}
+function silenciarMusica(avisar){
+  musica.generacion++;
+  musica.sonando = false;
+  musica.cargando = false;
+  musica.nivelObjetivo = 0;
+  arrancarTickMusica(); /* baja el volumen y pausa conservando el punto */
+  actualizarUIMusica();
+  if(avisar) aviso("Música silenciada. Al activarla otra vez seguirá donde iba.");
+}
+function alternarMusica(){
+  if(musica.sonando || musica.cargando) silenciarMusica(true);
+  else activarMusica();
+}
+musica.pistas.forEach(function(pista, i){
+  pista.addEventListener("ended", function(){
+    if(!musica.sonando || i !== musica.activa) return;
+    if(musica.fundiendo) completarRelevoMusica();
+    else{
+      try{ pista.currentTime = 0; }catch(e){}
+      var promesa = pista.play();
+      if(promesa && promesa.catch) promesa.catch(function(){ rescatarMusica(musica.generacion); });
+    }
+  });
+  pista.addEventListener("error", function(){
+    /* El error puede venir del <source> hijo: por eso se escucha en
+       captura. Antes de rendirse se intenta el rescate por blob. */
+    if(musica.sonando && i === musica.activa) rescatarMusica(musica.generacion);
+  }, true);
+});
+$("btnMusica").addEventListener("click", alternarMusica);
+$("recMusica").addEventListener("click", alternarMusica);
+$("volumenMusica").addEventListener("input", function(){
+  musica.volumen = parseInt(this.value,10);
+  $("volumenValor").textContent = musica.volumen+"%";
+  aplicarVolumenMusica();
+});
+window.addEventListener("pagehide", function(){
+  musica.generacion++;
+  musica.sonando = false;
+  musica.cargando = false;
+  musica.nivel = 0;
+  musica.nivelObjetivo = 0;
+  clearInterval(musica.temporizador);
+  musica.temporizador = null;
+  musica.pistas.forEach(function(p){ p.pause(); });
+  aplicarVolumenMusica();
+});
+
+/* ---------- Arranque ---------- */
+pintarPaleta("personajes");
+cargarPreset(PRESET_RIOJANO);
+</script>
+</body>
+</html>
