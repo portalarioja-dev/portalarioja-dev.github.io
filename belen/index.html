@@ -2972,10 +2972,25 @@ function rescatarMusica(generacion){
   var posicion = 0;
   var pistaActual = musica.pistas[musica.activa];
   if(isFinite(pistaActual.currentTime)) posicion = pistaActual.currentTime;
-  fetch(MUSICA_SRC).then(function(respuesta){
-    if(!respuesta.ok) throw new Error("HTTP "+respuesta.status);
-    return respuesta.arrayBuffer();
-  }).then(function(datos){
+  var descargarMusica = function(){
+    return fetch(MUSICA_SRC).then(function(respuesta){
+      if(respuesta.ok) return respuesta.arrayBuffer();
+      /* En el alojamiento gratuito el MP3 viaja codificado en texto
+         (.b64) porque la subida no admite binarios: se descarga y se
+         decodifica aquí, en memoria, sin que el visitante note nada. */
+      return fetch(MUSICA_SRC + ".b64").then(function(respuesta2){
+        if(!respuesta2.ok) throw new Error("HTTP "+respuesta2.status);
+        return respuesta2.text();
+      }).then(function(texto){
+        var binario = atob(texto.replace(/\s+/g, ""));
+        var bytes = new Uint8Array(binario.length);
+        for(var i = 0; i < binario.length; i++)
+          bytes[i] = binario.charCodeAt(i);
+        return bytes.buffer;
+      });
+    });
+  };
+  descargarMusica().then(function(datos){
     if(!datos || datos.byteLength < 1024) throw new Error("MP3 vacío");
     musica.urlBlob = URL.createObjectURL(new Blob([datos], {type:"audio/mpeg"}));
     musica.fundiendo = false;
